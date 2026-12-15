@@ -83,12 +83,30 @@ bodyclass: page-over
           </div>
           <div class="tone-teal" id="privacy">
             <dt><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Privacy</dt>
-            <dd>Bezoekersaantallen worden anoniem geteld met <a href="https://umami.is" target="_blank" rel="noopener noreferrer">Umami<span class="sr-only"> (opent in nieuw tabblad)</span></a>. Geen cookies, geen persoonsgegevens, en je wordt niet gevolgd over andere websites.</dd>
+            <dd>Bezoekersaantallen worden anoniem geteld met <a href="https://umami.is" target="_blank" rel="noopener noreferrer">Umami<span class="sr-only"> (opent in nieuw tabblad)</span></a>. Geen cookies, geen persoonsgegevens, en je wordt niet gevolgd over andere websites. De <a href="#snowflake">Snowflake-widget</a> maakt pas verbinding met torproject.org als je zelf op &ldquo;Help mee&rdquo; klikt.</dd>
           </div>
         </dl>
       </section>
     </aside>
   </div>
+
+  <!-- Snowflake (Tor Project): de iframe wordt pas geladen na een klik op de knop,
+       zodat de pagina standaard geen verzoeken naar torproject.org stuurt. -->
+  <section class="glass-card snowflake-card reveal" id="snowflake" aria-labelledby="snowflake-h">
+    <span class="snowflake-ic" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></span>
+    <div class="snowflake-body">
+      <h2 id="snowflake-h">Kennis zonder grenzen</h2>
+      <p>In veel landen worden websites over LGBTQ+ geblokkeerd of gecensureerd. Met <a href="https://snowflake.torproject.org" target="_blank" rel="noopener noreferrer">Snowflake<span class="sr-only"> (opent in nieuw tabblad)</span></a> van het Tor Project help je mensen daar om die blokkades te omzeilen: jouw browser werkt dan als een kleine, tijdelijke doorgang naar het vrije internet.</p>
+      <ul class="snowflake-facts">
+        <li><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span>Werkt alleen zolang dit tabblad open blijft. Sluit je het, dan stopt het meteen.</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg><span>Gebruikt een deel van jouw internetverbinding (bandbreedte). Op mobiele data zet je het beter niet aan.</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Tot je op de knop klikt, maakt deze pagina geen verbinding met torproject.org.</span></li>
+      </ul>
+      <div class="snowflake-slot" id="snowflake-slot">
+        <button class="btn btn-primary" type="button" data-action="snowflake"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Help mee</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Oproep aan ervaringsdeskundigen. Het eerste deel staat bewust in eenvoudige taal:
        korte zinnen, geen afkortingen, het mailadres leesbaar. Het mailonderwerp bevat geen
