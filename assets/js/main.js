@@ -2311,6 +2311,24 @@ const ACT = {
   'ww-res': () => wwGa(null, 1),
   'ww-link': () => kopieer(location.href, 'Link naar je selectie gekopieerd'),
   'ww-print': () => window.print(),
+  // Snowflake pas laden na een bewuste klik: geen externe verzoeken zonder toestemming
+  snowflake: el => {
+    const slot = el.closest('#snowflake-slot');
+    if (!slot || slot.querySelector('iframe')) return;
+    const f = document.createElement('iframe');
+    f.src = 'https://snowflake.torproject.org/embed.html';
+    f.width = '320'; f.height = '240';
+    f.title = 'Snowflake-widget van het Tor Project';
+    f.referrerPolicy = 'no-referrer';
+    f.setAttribute('scrolling', 'no');
+    f.className = 'snowflake-frame';
+    const uitleg = document.createElement('p');
+    uitleg.className = 'snowflake-note';
+    uitleg.setAttribute('role', 'status');
+    uitleg.textContent = 'Zet de schakelaar in de widget aan om mee te helpen. Laat dit tabblad daarna gewoon open staan.';
+    slot.replaceChildren(f, uitleg);
+    f.focus();
+  },
 };
 
 document.addEventListener('click', e => {
