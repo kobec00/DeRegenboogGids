@@ -5,52 +5,45 @@ description: "Vijf instrumenten voor de begeleiding: casuïstiek, een taalgids m
 permalink: /praktijk/
 bodyclass: page-praktijk
 ---
-<header class="page-head tone-violet">
+<header class="page-head">
   <div class="wrap">
     <nav class="crumbs" aria-label="Kruimelpad"><a href="/">Home</a><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg><span aria-current="page">Praktijk</span></nav>
-    <p class="eyebrow"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg>Doe-materiaal</p>
-    <h1 class="page-title">Aan de slag <em>in de praktijk</em></h1>
+    <h1 class="page-title">Casussen, taalgids en zelfscan</h1>
     <p class="page-lead">Vijf instrumenten voor in de begeleiding: herkenbare situaties met handvatten, een taalgids om de juiste woorden te vinden en in te oefenen, het Vlaggensysteem in het kort, een zelfscan voor je team en een korte test van je eigen reflexen.</p>
   </div>
-  <div class="page-art" aria-hidden="true">{% include embleem-praktijk.html %}</div>
 </header>
 
 <div class="wrap prak">
   <!-- Instrumentkiezer -->
   <div class="ptabs" role="tablist" aria-label="Praktijkinstrumenten" id="ptabs">
-    <button class="ptab tone-violet" type="button" role="tab" id="tab-casus" data-tab="casus" aria-controls="panel-casus" aria-selected="true">
-      <span class="ptab-ic"><svg class="i" aria-hidden="true"><use href="#i-bubble"/></svg></span>
+    <button class="ptab" type="button" role="tab" id="tab-casus" data-tab="casus" aria-controls="panel-casus" aria-selected="true">
       <span class="ptab-txt"><b>Casuïstiek</b><small data-meta="casus">Situaties met handvatten</small></span>
     </button>
-    <button class="ptab tone-teal" type="button" role="tab" id="tab-taal" data-tab="taal" aria-controls="panel-taal" aria-selected="false" tabindex="-1">
-      <span class="ptab-ic"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span>
+    <button class="ptab" type="button" role="tab" id="tab-taal" data-tab="taal" aria-controls="panel-taal" aria-selected="false" tabindex="-1">
       <span class="ptab-txt"><b>Taalgids</b><small data-meta="taal">De juiste woorden</small></span>
     </button>
-    <button class="ptab tone-rose" type="button" role="tab" id="tab-vlag" data-tab="vlag" aria-controls="panel-vlag" aria-selected="false" tabindex="-1">
-      <span class="ptab-ic"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></span>
+    <button class="ptab" type="button" role="tab" id="tab-vlag" data-tab="vlag" aria-controls="panel-vlag" aria-selected="false" tabindex="-1">
       <span class="ptab-txt"><b>Vlaggensysteem</b><small data-meta="vlag">Seksueel gedrag inschatten</small></span>
     </button>
-    <button class="ptab tone-amber" type="button" role="tab" id="tab-scan" data-tab="scan" aria-controls="panel-scan" aria-selected="false" tabindex="-1">
-      <span class="ptab-ic"><svg class="i" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
+    <button class="ptab" type="button" role="tab" id="tab-scan" data-tab="scan" aria-controls="panel-scan" aria-selected="false" tabindex="-1">
       <span class="ptab-txt"><b>Team-zelfscan</b><small data-meta="scan">Waar staat je team?</small></span>
     </button>
-    <button class="ptab tone-blue" type="button" role="tab" id="tab-quiz" data-tab="quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1">
-      <span class="ptab-ic"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg></span>
+    <button class="ptab" type="button" role="tab" id="tab-quiz" data-tab="quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1">
       <span class="ptab-txt"><b>Test jezelf</b><small data-meta="quiz">Check je reflexen</small></span>
     </button>
   </div>
 
   <!-- Compacte wisselaar die meeschuift zodra de kiezer uit beeld is (dubbelt de tabs voor de muis) -->
   <div class="pdock" id="pdock" aria-hidden="true" inert>
-    <button type="button" class="tone-violet" data-dock="casus" tabindex="-1"><svg class="i"><use href="#i-bubble"/></svg><span>Casuïstiek</span></button>
-    <button type="button" class="tone-teal" data-dock="taal" tabindex="-1"><svg class="i"><use href="#i-book"/></svg><span>Taalgids</span></button>
-    <button type="button" class="tone-rose" data-dock="vlag" tabindex="-1"><svg class="i"><use href="#i-flag"/></svg><span>Vlaggen</span></button>
-    <button type="button" class="tone-amber" data-dock="scan" tabindex="-1"><svg class="i"><use href="#i-clipboard"/></svg><span>Zelfscan</span></button>
-    <button type="button" class="tone-blue" data-dock="quiz" tabindex="-1"><svg class="i"><use href="#i-help"/></svg><span>Test</span></button>
+    <button type="button" data-dock="casus" tabindex="-1"><svg class="i"><use href="#i-bubble"/></svg><span>Casuïstiek</span></button>
+    <button type="button" data-dock="taal" tabindex="-1"><svg class="i"><use href="#i-book"/></svg><span>Taalgids</span></button>
+    <button type="button" data-dock="vlag" tabindex="-1"><svg class="i"><use href="#i-flag"/></svg><span>Vlaggen</span></button>
+    <button type="button" data-dock="scan" tabindex="-1"><svg class="i"><use href="#i-clipboard"/></svg><span>Zelfscan</span></button>
+    <button type="button" data-dock="quiz" tabindex="-1"><svg class="i"><use href="#i-help"/></svg><span>Test</span></button>
   </div>
 
   <!-- ═════ Casuïstiek ═════ -->
-  <section class="ppanel tone-violet" id="panel-casus" role="tabpanel" aria-labelledby="tab-casus">
+  <section class="ppanel" id="panel-casus" role="tabpanel" aria-labelledby="tab-casus">
     <header class="ppanel-head">
       <div>
         <h2 class="ppanel-title">Casuïstiek</h2>
@@ -67,7 +60,7 @@ bodyclass: page-praktijk
   </section>
 
   <!-- ═════ Taalgids ═════ -->
-  <section class="ppanel tone-teal" id="panel-taal" role="tabpanel" aria-labelledby="tab-taal" hidden>
+  <section class="ppanel" id="panel-taal" role="tabpanel" aria-labelledby="tab-taal" hidden>
     <header class="ppanel-head">
       <div>
         <h2 class="ppanel-title">Taalgids</h2>
@@ -104,7 +97,7 @@ bodyclass: page-praktijk
   </section>
 
   <!-- ═════ Vlaggensysteem ═════ -->
-  <section class="ppanel tone-rose" id="panel-vlag" role="tabpanel" aria-labelledby="tab-vlag" hidden>
+  <section class="ppanel" id="panel-vlag" role="tabpanel" aria-labelledby="tab-vlag" hidden>
     <header class="ppanel-head">
       <div>
         <h2 class="ppanel-title">Vlaggensysteem in het kort</h2>
@@ -115,7 +108,7 @@ bodyclass: page-praktijk
   </section>
 
   <!-- ═════ Team-zelfscan ═════ -->
-  <section class="ppanel tone-amber" id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+  <section class="ppanel" id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
     <header class="ppanel-head">
       <div>
         <h2 class="ppanel-title">Team-zelfscan</h2>
@@ -139,7 +132,7 @@ bodyclass: page-praktijk
   </section>
 
   <!-- ═════ Test jezelf ═════ -->
-  <section class="ppanel tone-blue" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <section class="ppanel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
     <div id="quiz-shell"></div>
   </section>
 </div>

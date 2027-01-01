@@ -8,9 +8,6 @@
 
 const TL_NU = new Date().getFullYear();
 const TL_CAT = { science: 'Wetenschap &amp; zorg', move: 'Samenleving &amp; beweging', law: 'Wetgeving &amp; beleid', weetje: 'Weetje · geen mijlpaal' };
-// Zelfde stops als de regenboog-rail in de CSS (--tl-rainbow), zodat een bolletje vanaf fase 2
-// exact de kleur krijgt van de rail eronder.
-const TL_RAINBOW = [[0, '#e85d8a'], [0.2, '#f4a44a'], [0.38, '#f7d44a'], [0.55, '#5bbf7a'], [0.75, '#4ab8d4'], [1, '#7b6fd4']];
 const tlZap = px => `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`;
 const tlChev = px => `<svg class="tl-chev" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 const TL_UP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
@@ -23,19 +20,6 @@ const tlPeriodeSr = f => f.eind ? `${f.start} tot ${f.eind}` : f.toekomst ? `van
 // een open dossier heeft geen eigen jaar en staat op het begin van zijn fase.
 const tlId = m => m.id ?? m.jaar;
 const tlJaar = m => +(m.jaar ?? TL_FASES[m.fase - 1].start);
-
-function tlRainbow(t) {
-  t = Math.max(0, Math.min(1, t));
-  const hex = c => [1, 3, 5].map(o => parseInt(c.substr(o, 2), 16));
-  for (let k = 1; k < TL_RAINBOW.length; k++) {
-    const [p1, c1] = TL_RAINBOW[k - 1], [p2, c2] = TL_RAINBOW[k];
-    if (t <= p2) {
-      const f = (t - p1) / (p2 - p1), a = hex(c1), b = hex(c2);
-      return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(',')})`;
-    }
-  }
-  return TL_RAINBOW[TL_RAINBOW.length - 1][1];
-}
 
 // Rollende jaarteller: vier kolommen met 11 cellen (0–9 + een extra 0), zodat 9→0
 // altijd vooruit rolt. JS schrijft de posities zelf; er zit geen CSS-transition op.
@@ -53,7 +37,7 @@ function tlChooserHTML(f) {
     const x = f.toekomst ? Math.round((k + 1) / (items.length + 1) * 1000) / 1000
       : Math.round((+m.jaar - f.start) / (tlEind(f) - f.start) * 1000) / 1000;
     const wj = m.type === 'weetje', dos = m.type === 'dossier';
-    return `<i class="tl-bead${wj ? ' tl-bead-wj' : ''}${dos ? ' tl-bead-dossier' : ''}" style="--x:${x}${f.nr > 1 && !wj ? `;--c:${tlRainbow(x)}` : ''}"></i>`;
+    return `<i class="tl-bead${wj ? ' tl-bead-wj' : ''}${dos ? ' tl-bead-dossier' : ''}" style="--x:${x}"></i>`;
   }).join('');
   const sep = '<span aria-hidden="true">&nbsp;·&nbsp;</span><span class="tl-sr"> en </span>';
   const count = `${nMijl} ${nMijl === 1 ? 'mijlpaal' : 'mijlpalen'}`
@@ -623,7 +607,6 @@ function initTijdlijn() {
     p.rail.style.top = (railTop - trackTop) + 'px';
     p.rail.style.height = railH + 'px';
     if (p.tail && badge) p.tail.style.height = Math.max(0, badge.y - badge.h / 2 - endY - 3) + 'px';
-    if (p.nr > 1) pts.forEach(pt => { if (!pt.wj) pt.li.style.setProperty('--c', tlRainbow((pt.y - railTop) / railH)); });
     S.geo = { p, pts, railTop, railH, endY, start: p.f.start, endYear: tlEind(p.f), stick, pillH, readFrac, chooserBottom, panelEnd, maxS };
   }
   function update() {

@@ -4,8 +4,8 @@
 //  Dit bestand bouwt daaruit de pagina's op en regelt alles wat beweegt.
 //
 //  1 hulpjes · 2 weergave (licht/donker/toegankelijk) · 3 navigatie · 4 dialogen ·
-//  5 zoeken · 6 onthullen & tellers · 7 home · 8 kaarten & filters · 9 praktijk ·
-//  10 wegwijzer · 11 over · 12 acties & start
+//  5 zoeken · 6 tellers · 7 home · 8 kaarten & filters · 9 praktijk ·
+//  10 wegwijzer · 11 acties & start
 // ═══════════════════════════════════════════════════════════════════════════════
 'use strict';
 
@@ -29,33 +29,10 @@ const ext = '<span class="sr-only"> (opent in nieuw tabblad)</span>';
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const QP = new URLSearchParams(location.search);
 
-const THEMA_TONE = { 'Seksualiteit & Identiteit': 'teal', 'Gender & Trans': 'violet', 'Beleid & Organisatie': 'amber' };
-const TYPE_TONE = {
-  'Begeleiding & Advies': 'teal', 'Ontmoeting & Activiteiten': 'violet', 'Info & Ondersteuning': 'blue', 'Anonieme steun': 'rose',
-  'Juridisch kader': 'violet', 'Beleidskader': 'amber', 'Wetenschappelijk kader': 'blue', 'Good Practice': 'teal',
-  'Praktijkkader': 'rose', 'Nascholing': 'amber', 'Teamtool': 'teal',
-};
-const GROEP_STIJL = {
-  'Praktijk & vorming': ['teal', 'cap'], 'Rechten & wetgeving': ['violet', 'scale'],
-  'Vlaams zorgbeleid': ['amber', 'doc'], 'Wetenschappelijke onderbouwing': ['blue', 'flask'],
-};
 const DOELGROEP_ICO = { 'Cliënten': 'user', 'Begeleiders': 'badge', 'Cliënten & Begeleiders': 'users', 'Organisaties': 'layers' };
 const WW_REGIO = WW_STAPPEN.find(s => s.key === 'regio').opties;
 const REGIO_KORT = r => { const o = WW_REGIO.find(x => x.val === r); return o ? o.kort || o.t : r; };
 const REGIO_VOLGORDE = WW_REGIO.map(o => o.val);
-const NU = new Date().getFullYear();
-
-// Regenboogkleur op positie t (0–1), dezelfde stops als de boog
-const BOOG = [[0, '#ee6f9c'], [0.2, '#f4a44a'], [0.4, '#f5d23f'], [0.6, '#5bbf7a'], [0.8, '#46b3d6'], [1, '#7b6fd4']];
-function boogKleur(t) {
-  t = Math.max(0, Math.min(1, t));
-  const hex = c => [1, 3, 5].map(o => parseInt(c.substr(o, 2), 16));
-  for (let k = 1; k < BOOG.length; k++) {
-    const [p1, c1] = BOOG[k - 1], [p2, c2] = BOOG[k];
-    if (t <= p2) { const f = (t - p1) / (p2 - p1), a = hex(c1), b = hex(c2); return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(',')})`; }
-  }
-  return BOOG[BOOG.length - 1][1];
-}
 
 // ── 2. WEERGAVE ────────────────────────────────────────────────────────────────
 // 'rg-modus' in localStorage: 'dark', 'light' of 'a11y'. Niets = volg het toestel.
@@ -172,8 +149,7 @@ function renderHulp() {
   const el = $('#help-list');
   if (!el) return;
   el.innerHTML = HULPLIJNEN.map(l => `
-    <div class="help-line tone-${l.kleur || 'teal'}">
-      <span class="help-line-ic">${ico(l.icon || 'heart')}</span>
+    <div class="help-line">
       <div class="help-line-name">${l.naam}</div>
       <div class="help-line-desc">${l.desc}</div>
       <div class="help-line-actions">
@@ -186,7 +162,7 @@ function renderHulp() {
 function openFunFact(woord) {
   const t = TERMEN.find(x => x.woord === woord);
   if (!t) return;
-  $('#fun-title').textContent = t.woord;
+  $('#fun-title').textContent = `Weetje: ${t.woord}`;
   $('#fun-body').textContent = t.tip;
   Dlg.open('dlg-fun');
 }
@@ -199,32 +175,32 @@ const Zoek = {
     const idx = [];
     const add = (type, o) => idx.push(Object.assign({ type }, o, { _t: norm(o.title), _s: norm((o.sub || '') + ' ' + (o.text || '')) }));
     [
-      ['Tools & methodieken', 'Alle praktische instrumenten', '/tools/', 'tool', 'teal'],
-      ['Organisaties & contacten', 'Verenigingen, steunpunten en diensten per regio', '/organisaties/', 'users', 'blue'],
-      ['Praktijk', 'Casuïstiek, taalgids, Vlaggensysteem, team-zelfscan en test jezelf', '/praktijk/', 'bulb', 'violet'],
-      ['Casuïstiek', 'Herkenbare situaties met handvatten', '/praktijk/?tab=casus', 'bubble', 'violet'],
-      ['Taalgids', 'Begrippen rond seksuele en genderdiversiteit', '/praktijk/?tab=taal', 'book', 'teal'],
-      ['Vlaggensysteem in het kort', 'Seksueel gedrag inschatten en gepast reageren (Sensoa)', '/praktijk/?tab=vlag', 'flag', 'rose'],
-      ['Team-zelfscan', 'Waar staat je team of voorziening?', '/praktijk/?tab=scan', 'clipboard', 'amber'],
-      ['Test jezelf', 'Korte zelftest over je eigen reflexen', '/praktijk/?tab=quiz', 'help', 'rose'],
-      ['Beleid & vorming', 'Wetgeving, zorgbeleid en wetenschappelijke onderbouwing', '/beleid/', 'scale', 'amber'],
-      ['Mijlpalen-tijdlijn', 'Rechten en erkenning, van 1897 tot nu', '/beleid/#tijdlijn', 'clock', 'blue'],
-      ['Discriminatie melden', 'VMRI, Unia of IGVM: waar meld je wat?', '/beleid/#melden', 'megaphone', 'amber'],
-      ['Bronnen', 'Alle bronnen in APA 7, en de graduaatsproef achter de gids', '/bronnen/', 'book', 'slate'],
-      ['Wegwijzer', 'Een paar vragen, een selectie op maat', '/wegwijzer/', 'compass', 'teal'],
-      ['Over dit project', 'Graduaatsproef UCLL · achtergrond', '/over/', 'info', 'slate'],
-      ['Contact & aanvullingen', 'Mis je iets? Laat het weten', '/over/#contact', 'mail', 'slate'],
-      ['Wat vind jij van deze website?', 'Oproep aan ervaringsdeskundigen: geef je mening', '/over/#jouw-mening', 'bubble', 'violet', 'meedenken testen feedback mening ervaringsdeskundige'],
-    ].forEach(([title, sub, href, icon, tone, text]) => add('pagina', { title, sub, href, icon, tone, text }));
-    add('pagina', { title: 'Hulp nodig?', sub: 'Crisis- en hulplijnen', text: 'zelfmoord crisis noodnummer', action: 'help', icon: 'heart', tone: 'rose' });
-    add('pagina', { title: 'Steun een organisatie', sub: 'Doneren aan het werkveld', text: 'gift doneren', action: 'doneer', icon: 'heart', tone: 'rose' });
-    TOOLS.forEach(t => add('tool', { title: t.title, sub: `${t.org} · ${t.doelgroep}`, text: t.thema + ' ' + t.beschrijving, href: '/tools/#t-' + slug(t.title), icon: 'tool', tone: THEMA_TONE[t.thema] || 'teal' }));
-    ORGS.forEach(o => add('org', { title: o.naam, sub: `${REGIO_KORT(o.regio)} · ${o.type}`, text: o.beschrijving + ' ' + o.regio, href: '/organisaties/#o-' + slug(o.naam), icon: 'users', tone: TYPE_TONE[o.type] || 'blue' }));
-    TERMEN.forEach(t => add('term', { title: t.woord.replace(/"/g, ''), sub: `Taalgids · ${t.cat}`, text: t.def, href: '/praktijk/?tab=taal#term-' + slug(t.woord), icon: 'book', tone: TERM_CAT_COLOR[t.cat] || 'teal' }));
-    CASUS.forEach((c, i) => add('casus', { title: c.titel, sub: `Casus ${i + 1} · ${c.tag}`, text: c.blokken.map(b => b.tekst).concat(c.extra ? [c.extra.kop, c.extra.tekst] : []).join(' '), href: `/praktijk/?tab=casus#casus-${i + 1}`, icon: 'bubble', tone: 'violet' }));
-    BELEID.forEach(b => add('beleid', { title: b.titel, sub: `${b.groep} · ${b.type}`, text: b.beschrijving, href: '/beleid/#b-' + slug(b.titel), icon: (GROEP_STIJL[b.groep] || ['amber', 'scale'])[1], tone: (GROEP_STIJL[b.groep] || ['amber'])[0] }));
-    TIJDLIJN.forEach(m => add('mijlpaal', { title: `${m.type === 'dossier' ? 'Open dossier' : m.jaar} · ${zonderTags(m.titel)}`, sub: m.type === 'dossier' ? 'Tijdlijn · wat nog moet gebeuren' : m.type === 'weetje' ? 'Tijdlijn · weetje' : 'Tijdlijn', text: zonderTags(m.desc), href: `/beleid/#tijdlijn-${m.id ?? m.jaar}`, icon: 'clock', tone: 'blue' }));
-    HULPLIJNEN.forEach(l => add('hulp', { title: l.naam, sub: l.tel ? `Bel ${l.tel}` : 'Hulplijn', text: l.desc, action: 'help', icon: l.icon || 'heart', tone: l.kleur || 'rose' }));
+      ['Tools & methodieken', 'Alle praktische instrumenten', '/tools/'],
+      ['Organisaties & contacten', 'Verenigingen, steunpunten en diensten per regio', '/organisaties/'],
+      ['Praktijk', 'Casuïstiek, taalgids, Vlaggensysteem, team-zelfscan en test jezelf', '/praktijk/'],
+      ['Casuïstiek', 'Herkenbare situaties met handvatten', '/praktijk/?tab=casus'],
+      ['Taalgids', 'Begrippen rond seksuele en genderdiversiteit', '/praktijk/?tab=taal'],
+      ['Vlaggensysteem in het kort', 'Seksueel gedrag inschatten en gepast reageren (Sensoa)', '/praktijk/?tab=vlag'],
+      ['Team-zelfscan', 'Waar staat je team of voorziening?', '/praktijk/?tab=scan'],
+      ['Test jezelf', 'Korte zelftest over je eigen reflexen', '/praktijk/?tab=quiz'],
+      ['Beleid & vorming', 'Wetgeving, zorgbeleid en wetenschappelijke onderbouwing', '/beleid/'],
+      ['Mijlpalen-tijdlijn', 'Rechten en erkenning, van 1897 tot nu', '/beleid/#tijdlijn'],
+      ['Discriminatie melden', 'VMRI, Unia of IGVM: waar meld je wat?', '/beleid/#melden'],
+      ['Bronnen', 'Alle bronnen in APA 7, en de graduaatsproef achter de gids', '/bronnen/'],
+      ['Wegwijzer', 'Een paar vragen, en je ziet wat bij je situatie past', '/wegwijzer/'],
+      ['Over dit project', 'Graduaatsproef UCLL · achtergrond', '/over/'],
+      ['Contact & aanvullingen', 'Mis je iets? Laat het weten', '/over/#contact'],
+      ['Wat vind jij van deze website?', 'Oproep aan ervaringsdeskundigen: geef je mening', '/over/#jouw-mening', 'meedenken testen feedback mening ervaringsdeskundige'],
+    ].forEach(([title, sub, href, text]) => add('pagina', { title, sub, href, text }));
+    add('pagina', { title: 'Hulp nodig?', sub: 'Crisis- en hulplijnen', text: 'zelfmoord crisis noodnummer', action: 'help' });
+    add('pagina', { title: 'Steun een organisatie', sub: 'Doneren aan het werkveld', text: 'gift doneren', action: 'doneer' });
+    TOOLS.forEach(t => add('tool', { title: t.title, sub: `${t.org} · ${t.doelgroep}`, text: t.thema + ' ' + t.beschrijving, href: '/tools/#t-' + slug(t.title) }));
+    ORGS.forEach(o => add('org', { title: o.naam, sub: `${REGIO_KORT(o.regio)} · ${o.type}`, text: o.beschrijving + ' ' + o.regio, href: '/organisaties/#o-' + slug(o.naam) }));
+    TERMEN.forEach(t => add('term', { title: t.woord.replace(/"/g, ''), sub: `Taalgids · ${t.cat}`, text: t.def, href: '/praktijk/?tab=taal#term-' + slug(t.woord) }));
+    CASUS.forEach((c, i) => add('casus', { title: c.titel, sub: `Casus ${i + 1} · ${c.tag}`, text: c.blokken.map(b => b.tekst).concat(c.extra ? [c.extra.kop, c.extra.tekst] : []).join(' '), href: `/praktijk/?tab=casus#casus-${i + 1}` }));
+    BELEID.forEach(b => add('beleid', { title: b.titel, sub: `${b.groep} · ${b.type}`, text: b.beschrijving, href: '/beleid/#b-' + slug(b.titel) }));
+    TIJDLIJN.forEach(m => add('mijlpaal', { title: `${m.type === 'dossier' ? 'Open dossier' : m.jaar} · ${zonderTags(m.titel)}`, sub: m.type === 'dossier' ? 'Tijdlijn · wat nog moet gebeuren' : m.type === 'weetje' ? 'Tijdlijn · weetje' : 'Tijdlijn', text: zonderTags(m.desc), href: `/beleid/#tijdlijn-${m.id ?? m.jaar}` }));
+    HULPLIJNEN.forEach(l => add('hulp', { title: l.naam, sub: l.tel ? `Bel ${l.tel}` : 'Hulplijn', text: l.desc, action: 'help' }));
     this.index = idx;
   },
   score(e, terms, q) {
@@ -275,8 +251,7 @@ const Zoek = {
       lijst.forEach(e => {
         const i = this.items.length;
         this.items.push(e);
-        const inner = `<span class="sr-ic tone-${e.tone}">${ico(e.icon)}</span>
-          <span><span class="sr-title">${this.markeer(e.title, terms)}</span><span class="sr-sub">${esc(e.sub || '')}</span></span>${ico('corner', 'sr-go')}`;
+        const inner = `          <span><span class="sr-title">${this.markeer(e.title, terms)}</span><span class="sr-sub">${esc(e.sub || '')}</span></span>${ico('corner', 'sr-go')}`;
         html += e.href
           ? `<a class="sr-item" id="sr-${i}" role="option" href="${e.href}" data-i="${i}" aria-selected="false">${inner}</a>`
           : `<div class="sr-item" id="sr-${i}" role="option" data-i="${i}" aria-selected="false">${inner}</div>`;
@@ -339,136 +314,29 @@ const Zoek = {
   },
 };
 
-// ── 6. ONTHULLEN & TELLERS ─────────────────────────────────────────────────────
-function initReveal(root = document) {
-  const els = $$('.reveal:not(.is-in)', root);
-  if (!els.length) return;
-  if (!('IntersectionObserver' in window) || calm()) { els.forEach(el => el.classList.add('is-in')); return; }
-  $$('[data-stagger]', root).forEach(p => $$(':scope > .reveal', p).forEach((c, i) => c.style.setProperty('--rd', `${i * 90}ms`)));
-  const io = new IntersectionObserver(entries => entries.forEach(en => {
-    if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
-  }), { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
-  els.forEach(el => io.observe(el));
-}
-
+// ── 6. TELLERS ─────────────────────────────────────────────────────────────────
 function initTellers() {
   const BRON = { TOOLS, ORGS, BELEID, TERMEN, CASUS, SCAN_VRAGEN, QUIZ_VRAGEN, TIJDLIJN, VLAG_CRITERIA };
   $$('[data-count]').forEach(el => {
     const lijst = BRON[el.dataset.count];
     if (!lijst) return;
-    const n = lijst.length;
-    el.textContent = n;
-    if (calm() || !el.closest('.hero-stats') || !('IntersectionObserver' in window)) return;
-    el.textContent = '0';
-    const io = new IntersectionObserver(([en]) => {
-      if (!en.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now(), duur = 1500;
-      const stap = t => {
-        const p = Math.min(1, (t - t0) / duur), e = 1 - Math.pow(2, -10 * p);
-        el.textContent = Math.round(e * n);
-        if (p < 1) requestAnimationFrame(stap); else el.textContent = n;
-      };
-      requestAnimationFrame(stap);
-    }, { threshold: 0.6 });
-    io.observe(el);
+    el.textContent = lijst.length;
   });
 }
 
-function initSpot() {
-  if (calm() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.documentElement.classList.add('has-spot');
-  document.addEventListener('pointermove', e => {
-    const k = e.target.closest && e.target.closest('.bento-card, .item, .strip-card');
-    if (!k) return;
-    const r = k.getBoundingClientRect();
-    k.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    k.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, { passive: true });
-}
-
 // ── 7. HOME ────────────────────────────────────────────────────────────────────
-function initHero() {
-  const art = $('#hero-art'), hero = $('#hero');
-  if (!art || !hero) return;
-  // Vonkjes die uit de kern van de boog opstijgen
-  const g = $('#hero-sparks');
-  if (g && !calm()) {
-    g.innerHTML = Array.from({ length: 16 }, (_, i) => {
-      const dx = Math.round((Math.random() - 0.5) * 220);
-      const dur = (5 + Math.random() * 5).toFixed(2), delay = (2.2 + Math.random() * 7).toFixed(2);
-      const r = (1.6 + Math.random() * 2.6).toFixed(1), cx = (320 + (Math.random() - 0.5) * 36).toFixed(1);
-      return `<circle class="spark" cx="${cx}" cy="334" r="${r}" style="fill:var(--r${(i % 6) + 1});--dx:${dx}px;--dur:${dur}s;--delay:${delay}s"/>`;
-    }).join('');
-  }
-  if (calm()) return;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => hero.classList.toggle('is-off', !en.isIntersecting)).observe(hero);
-  }
-  // Diepte: de banden en kaartjes volgen de cursor, de boog zakt mee bij het scrollen
-  let tx = 0, ty = 0, x = 0, y = 0, sy = 0, raf = 0;
-  const fijn = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const tick = () => {
-    x += (tx - x) * 0.07; y += (ty - y) * 0.07;
-    art.style.setProperty('--px', x.toFixed(3));
-    art.style.setProperty('--py', y.toFixed(3));
-    art.style.setProperty('--sy', sy.toFixed(3));
-    raf = (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) ? requestAnimationFrame(tick) : 0;
-  };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  if (fijn) {
-    hero.addEventListener('pointermove', e => {
-      const r = art.getBoundingClientRect();
-      tx = Math.max(-1.2, Math.min(1.2, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
-      ty = Math.max(-1.2, Math.min(1.2, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
-      kick();
-    });
-    hero.addEventListener('pointerleave', () => { tx = ty = 0; kick(); });
-  }
-  addEventListener('scroll', () => {
-    const v = Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight || 1)));
-    if (Math.abs(v - sy) > 0.001) { sy = v; kick(); }
-  }, { passive: true });
-}
-
-function initMarquee() {
-  const t = $('#marquee');
-  if (!t) return;
-  const woorden = shuffle(TERMEN.filter(x => x.cat !== 'Liever vermijden').map(x => x.woord.replace(/"/g, '')));
-  const rij = woorden.map((w, i) => `<span class="tk-item">${w}<span class="tk-dot" style="--c:var(--r${(i % 6) + 1})"></span></span>`).join('');
-  t.innerHTML = rij + rij;
-}
-
-function initBento() {
-  const fan = $('#fan');
-  if (fan) {
-    let keuze = ['De Roze Pagina', 'Sensoa Vlaggensysteem', 'TransToegankelijk'].map(n => TOOLS.find(t => t.title === n)).filter(Boolean);
-    if (keuze.length < 3) keuze = TOOLS.slice(0, 3);
-    fan.innerHTML = keuze.map(t => `
-      <div class="fan-card tone-${THEMA_TONE[t.thema] || 'teal'}">
-        <div class="fan-org">${t.org}</div>
-        <div class="fan-title">${t.title}</div>
-        <span class="tag">${t.thema}</span>
-      </div>`).join('');
-  }
+function initHome() {
   const wolk = $('#region-cloud');
   if (wolk) {
     const n = {};
     ORGS.forEach(o => { n[o.regio] = (n[o.regio] || 0) + 1; });
     wolk.innerHTML = REGIO_VOLGORDE.filter(r => n[r]).map(r =>
-      `<a class="region-chip" href="/organisaties/?regio=${encodeURIComponent(r)}">${REGIO_KORT(r)}<b>${n[r]}</b></a>`).join('');
-  }
-  const mini = $('#mini-tl');
-  if (mini) {
-    const start = 1890;
-    mini.innerHTML = [[1897, '#78716c'], [1952, '#a8a29e'], [1973, 'var(--r2)'], [2003, 'var(--r4)'], [NU, 'var(--r6)', 'nu']]
-      .map(([j, c, lbl]) => `<i style="--x:${((j - start) / (NU - start) * 100).toFixed(1)}%;--c:${c}" data-y="${lbl || j}"></i>`).join('');
+      `<li><a href="/organisaties/?regio=${encodeURIComponent(r)}">${REGIO_KORT(r)} <small>${n[r]}</small></a></li>`).join('');
   }
   const quick = $('#ww-quick');
   if (quick) {
     quick.innerHTML = WW_STAPPEN[0].opties.map(o => `
       <a class="ww-qopt" href="/wegwijzer/?wie=${o.val}">
-        <span class="ww-qopt-ic">${ico(o.icon)}</span>
         <span class="ww-qopt-body"><b>${o.t}</b>${o.d ? `<small>${o.d}</small>` : ''}</span>
         ${ico('arrow-right')}
       </a>`).join('');
@@ -476,8 +344,7 @@ function initBento() {
   const hulp = $('#hulp-lines');
   if (hulp) {
     hulp.innerHTML = HULPLIJNEN.slice(0, 3).map(l => `
-      <li class="hulp-line tone-${l.kleur || 'teal'}">
-        <span class="hulp-line-ic">${ico(l.icon || 'heart')}</span>
+      <li class="hulp-line">
         <span><b>${l.naam}</b><small>${l.desc.split('. ')[0].replace(/\.$/, '')}.</small></span>
         ${l.tel ? `<a class="help-call" href="tel:${l.tel.replace(/\s/g, '')}" aria-label="Bel ${l.naam} op ${l.tel}">${ico('phone')}${l.tel}</a>` : ''}
       </li>`).join('');
@@ -498,12 +365,12 @@ function deelKaarten() {
   if (!el) return;
   if (stapel.length < 4) stapel = shuffle(TERMEN.slice());
   const hand = stapel.splice(0, 4);
-  el.innerHTML = hand.map((t, i) => {
+  el.innerHTML = hand.map(t => {
     const vermijd = t.cat === 'Liever vermijden';
     return `
-    <button class="flip tone-${TERM_CAT_COLOR[t.cat] || 'teal'}${calm() ? '' : ' is-dealt'}" type="button" aria-pressed="false" style="--dd:${i * 85}ms">
+    <button class="flip" type="button" aria-pressed="false">
       <span class="flip-face flip-front">
-        <span class="tag">${vermijd ? ico('alert') : ''}${t.cat}</span>
+        <span class="tag${vermijd ? ' tag-let-op' : ''}">${t.cat}</span>
         <span class="flip-word">${kaartWoord(t.woord)}</span>
         <span class="flip-hint" aria-hidden="true">${ico('rotate')}Draai om</span>
       </span>
@@ -514,7 +381,6 @@ function deelKaarten() {
       </span>
     </button>`;
   }).join('');
-  $$('.flip.is-dealt', el).forEach(f => f.addEventListener('animationend', () => f.classList.remove('is-dealt'), { once: true }));
   pasKaartenAan();
 }
 // De uitleg op de achterkant wordt ingekort tot ze op de kaart past, zodat 'Terug' altijd zichtbaar blijft
@@ -538,20 +404,16 @@ function initStrook() {
   const items = TIJDLIJN.filter(m => m.type !== 'weetje' && m.fase !== open?.nr);
   const dossiers = TIJDLIJN.filter(m => m.type === 'dossier').map(m => m.kort);
   const lijst = dossiers.length > 1 ? `${dossiers.slice(0, -1).join(', ')} en ${dossiers[dossiers.length - 1]}` : dossiers[0];
-  const f2 = items.filter(m => m.fase === 2), a = +f2[0].jaar, b = +f2[f2.length - 1].jaar;
   el.innerHTML = items.map(m => {
-    const c = m.fase === 1 ? '#a8a29e' : boogKleur((+m.jaar - a) / (b - a));
-    return `<li><a class="strip-card" href="/beleid/#tijdlijn-${m.id ?? m.jaar}" style="--c:${c}">
+    return `<li><a class="strip-card" href="/beleid/#tijdlijn-${m.id ?? m.jaar}" >
       <span class="strip-year">${m.jaar}${m.jaar2 ? `<small>/ ${m.jaar2}</small>` : ''}</span>
       <span class="strip-cat">${CAT[m.cat] || ''}</span>
       <span class="strip-title">${m.titel}</span>
-      <span class="strip-go">Lees meer${ico('arrow-right')}</span>
     </a></li>`;
-  }).join('') + (open && dossiers.length ? `<li><a class="strip-card strip-card-open" href="/beleid/#tijdlijn-fase-${open.nr}" style="--c:${boogKleur(1)}">
+  }).join('') + (open && dossiers.length ? `<li><a class="strip-card strip-card-open" href="/beleid/#tijdlijn-fase-${open.nr}">
       <span class="strip-year">${open.start}–?</span>
       <span class="strip-cat">${open.titel}</span>
       <span class="strip-title">Nog ${dossiers.length} open dossiers: ${lijst}.</span>
-      <span class="strip-go">Bekijk fase ${open.nr}${ico('arrow-right')}</span>
     </a></li>` : '');
   const knoppen = $$('[data-action="strip"]');
   const status = () => {
@@ -592,7 +454,7 @@ function strookSchuif(dir) {
 // ── 8. KAARTEN & FILTERS (tools · organisaties · beleid · taalgids) ───────────
 const LAND_NL = `<span class="tag tag-plain tag-land" title="Nederlands materiaal: soms andere termen, een ander zorgstelsel en andere wetgeving">${ico('globe')}Uit Nederland</span>`;
 function toolKaart(t) {
-  return `<article class="item tone-${THEMA_TONE[t.thema] || 'teal'}" id="t-${slug(t.title)}">
+  return `<article class="item" id="t-${slug(t.title)}">
     <div class="item-meta"><span class="tag">${t.thema}</span>${t.land === 'NL' ? LAND_NL : ''}</div>
     <h3 class="item-title">${t.title}</h3>
     <p class="item-sub">${t.org}</p>
@@ -606,7 +468,7 @@ function toolKaart(t) {
 function orgKaart(o, compact) {
   // "Let op: …" in de beschrijving tonen we als aparte waarschuwing
   const [tekst, letop] = o.beschrijving.split(/\s*Let op:\s*/);
-  return `<article class="item tone-${TYPE_TONE[o.type] || 'blue'}" id="o-${slug(o.naam)}">
+  return `<article class="item" id="o-${slug(o.naam)}">
     <div class="item-meta"><span class="tag">${o.type}</span></div>
     <h3 class="item-title">${o.naam}</h3>
     <p class="item-sub">${ico('pin')}${REGIO_KORT(o.regio)}</p>
@@ -618,27 +480,25 @@ function orgKaart(o, compact) {
     </div>
   </article>`;
 }
-function beleidKaart(b, compact) {
-  return `<article class="item tone-${TYPE_TONE[b.type] || 'amber'}" id="b-${slug(b.titel)}">
-    <div class="item-meta"><span class="tag">${b.type}</span></div>
-    <h3 class="item-title">${b.titel}</h3>
-    <p class="item-desc">${compact ? kort(b.beschrijving, 140) : b.beschrijving}</p>
-    ${b.url ? `<div class="item-foot"><span></span><a class="item-link" href="${b.url}" target="_blank" rel="noopener noreferrer">Meer info${ico('arrow-up-right')}${ext}</a></div>` : ''}
+function beleidRij(b) {
+  return `<article class="lijst-rij" id="b-${slug(b.titel)}">
+    <div><h3 class="lijst-titel">${b.titel}</h3><p class="lijst-soort">${b.type}</p></div>
+    <div><p>${b.beschrijving}</p>
+    ${b.url ? `<a class="lijst-link" href="${b.url}" target="_blank" rel="noopener noreferrer">Meer info<span class="sr-only"> over ${esc(b.titel)}</span>${ico('arrow-up-right')}${ext}</a>` : ''}</div>
   </article>`;
 }
 // Waar meld je discriminatie? Drie meldpunten, afhankelijk van wie bevoegd is.
 function meldBlok() {
-  return `<section class="meld reveal" id="melden" aria-labelledby="melden-h">
+  return `<section class="meld" id="melden" aria-labelledby="melden-h">
     <div class="meld-head">
-      <span class="meld-ic">${ico('megaphone')}</span>
       <div>
         <h2 class="meld-title" id="melden-h">Waar meld je discriminatie?</h2>
         <p>Niet de discriminatiegrond bepaalt waar je terechtkan, wel wie bevoegd is voor de situatie. Zorg voor personen met een beperking is in Vlaanderen een Vlaamse bevoegdheid: discriminatie in een voorziening meld je dus bij het VMRI.</p>
       </div>
     </div>
     <ul class="meld-grid" role="list">${MELDPUNTEN.map(m => `
-      <li class="meld-card tone-${m.tone}">
-        <p class="meld-naam"><span class="meld-card-ic">${ico(m.icon)}</span><span><b>${m.kort}</b><small>${m.naam}</small></span></p>
+      <li class="meld-card">
+        <p class="meld-naam"><span><b>${m.kort}</b><small>${m.naam}</small></span></p>
         <p class="meld-wanneer">${m.wanneer}</p>
         <p class="meld-extra">${m.extra}</p>
         <div class="meld-foot">
@@ -652,12 +512,11 @@ function meldBlok() {
 }
 function termKaart(t) {
   let tip = '';
-  if (t.tip && t.tipType === 'fun') tip = `<button class="term-fun" type="button" data-fun="${esc(t.woord)}">${ico('sparkles')}Fun fact</button>`;
+  if (t.tip && t.tipType === 'fun') tip = `<button class="term-fun" type="button" data-fun="${esc(t.woord)}">Weetje</button>`;
   else if (t.tip) tip = `<p class="term-tip${t.tipType === 'warn' ? ' warn' : ''}">${ico(t.tipType === 'warn' ? 'alert' : 'bulb')}<span><strong>${t.tipType === 'warn' ? 'Let op: ' : 'Tip: '}</strong>${t.tip}</span></p>`;
-  return `<article class="term tone-${TERM_CAT_COLOR[t.cat] || 'teal'}" id="term-${slug(t.woord)}">
-    <div class="term-top"><h4 class="term-word">${t.woord}</h4><span class="tag">${t.cat}</span></div>
-    <p class="term-def">${t.def}</p>
-    ${tip}
+  return `<article class="term" id="term-${slug(t.woord)}">
+    <h4 class="term-word">${t.woord}</h4>
+    <div class="term-uitleg"><p class="term-def">${t.def}</p>${tip}</div>
   </article>`;
 }
 
@@ -691,9 +550,8 @@ function maakFilter(cfg) {
     g.el.innerHTML = `<legend class="sr-only">${g.label}</legend><span class="chip-label" aria-hidden="true">${g.label}</span>` +
       [g.alle, ...g.waarden].map(v => {
         const id = `${cfg.naam}-${g.key}-${slug(v) || 'alle'}`;
-        const tone = g.tone && v !== g.alle ? g.tone(v) : '';
         return `<input class="sr-only" type="radio" name="${cfg.naam}-${g.key}" id="${id}" value="${esc(v)}"${st[g.key] === v ? ' checked' : ''}>` +
-          `<label class="chip${tone ? ' tone-' + tone : ''}" for="${id}">${tone ? '<span class="chip-dot" aria-hidden="true"></span>' : ''}${g.kort ? g.kort(v) : v}<span class="chip-n"></span></label>`;
+          `<label class="chip" for="${id}">${g.kort ? g.kort(v) : v}<span class="chip-n"></span></label>`;
       }).join('');
     g.el.addEventListener('change', e => { st[g.key] = e.target.value; update(); });
   });
@@ -759,7 +617,7 @@ function initLijsten() {
       naam: 'tool', items: TOOLS, lijst: tl, teller: $('#tool-count'), input: $('#tool-q'), reset: $('#tool-reset'),
       woord: ['tool', 'tools'], kaart: toolKaart, tekst: t => `${t.title} ${t.org} ${t.beschrijving}${t.land === 'NL' ? ' Nederland' : ''}`,
       groepen: [
-        { key: 'thema', label: 'Thema', el: $('#tool-thema'), alle: 'Alle', waarden: uniek('thema', Object.values(TH)), test: (t, v) => t.thema === v, tone: v => THEMA_TONE[v] || 'teal', vanParam: p => TH[p] || p, naarParam: v => omgekeerd(TH)[v] || v },
+        { key: 'thema', label: 'Thema', el: $('#tool-thema'), alle: 'Alle', waarden: uniek('thema', Object.values(TH)), test: (t, v) => t.thema === v, vanParam: p => TH[p] || p, naarParam: v => omgekeerd(TH)[v] || v },
         { key: 'doelgroep', label: 'Doelgroep', el: $('#tool-dg'), alle: 'Alle', waarden: uniek('doelgroep', ['Begeleiders', 'Cliënten', 'Cliënten & Begeleiders', 'Organisaties']), test: (t, v) => t.doelgroep === v, vanParam: p => DG[p] || p, naarParam: v => omgekeerd(DG)[v] || v },
       ],
     });
@@ -772,7 +630,7 @@ function initLijsten() {
       woord: ['organisatie', 'organisaties'], kaart: o => orgKaart(o), tekst: o => `${o.naam} ${o.beschrijving} ${o.regio}`,
       groepen: [
         { key: 'regio', label: 'Regio', el: $('#org-regio'), alle: "Alle regio's", waarden: REGIO_VOLGORDE.filter(r => ORGS.some(o => o.regio === r)), test: (o, v) => o.regio === v, kort: v => REGIO_KORT(v) },
-        { key: 'type', label: 'Type', el: $('#org-type'), alle: 'Alle types', waarden: types, test: (o, v) => o.type === v, tone: v => TYPE_TONE[v] || 'blue' },
+        { key: 'type', label: 'Type', el: $('#org-type'), alle: 'Alle types', waarden: types, test: (o, v) => o.type === v },
       ],
     });
   }
@@ -790,23 +648,18 @@ function initLijsten() {
     pl.innerHTML = BELEID_GROEPEN.map(g => {
       const items = BELEID.filter(b => b.groep === g.naam);
       if (!items.length) return '';
-      const [tone, icon] = GROEP_STIJL[g.naam] || ['amber', 'doc'];
-      return `<section class="policy-group tone-${tone}" id="groep-${slug(g.naam)}" aria-labelledby="h-${slug(g.naam)}">
-        <div class="policy-head reveal">
-          <span class="policy-ic">${ico(icon)}</span>
+      return `<section class="policy-group" id="groep-${slug(g.naam)}" aria-labelledby="h-${slug(g.naam)}">
+        <div class="policy-head">
           <h2 class="policy-title" id="h-${slug(g.naam)}">${g.naam}</h2>
           <p class="policy-intro">${g.intro}</p>
         </div>
-        <div class="cards" data-stagger>${items.map(b => beleidKaart(b).replace('class="item ', 'class="item reveal ')).join('')}</div>
+        <div class="lijst">${items.map(beleidRij).join('')}</div>
       </section>` + (g.naam === 'Rechten & wetgeving' && typeof MELDPUNTEN !== 'undefined' ? meldBlok() : '');
     }).join('');
     const jn = $('#jump-nav');
     if (jn) {
-      jn.innerHTML = BELEID_GROEPEN.filter(g => BELEID.some(b => b.groep === g.naam)).map(g => {
-        const [tone] = GROEP_STIJL[g.naam] || ['amber'];
-        return `<a class="tone-${tone}" href="#groep-${slug(g.naam)}"><span class="chip-dot" aria-hidden="true"></span>${g.naam}</a>`;
-      }).join('') + (document.getElementById('melden') ? `<a class="tone-teal" href="#melden"><span class="chip-dot" aria-hidden="true"></span>Discriminatie melden</a>` : '')
-        + `<a class="tone-blue" href="#tijdlijn"><span class="chip-dot" aria-hidden="true"></span>Mijlpalen-tijdlijn</a>`;
+      jn.innerHTML = BELEID_GROEPEN.filter(g => BELEID.some(b => b.groep === g.naam)).map(g => `<a href="#groep-${slug(g.naam)}">${g.naam}</a>`).join('') + (document.getElementById('melden') ? `<a href="#melden">Discriminatie melden</a>` : '')
+        + `<a href="#tijdlijn">Mijlpalen-tijdlijn</a>`;
     }
   }
 }
@@ -829,7 +682,7 @@ function focusHash(e) {
   if (/^term-/.test(h)) { toonTab('taal', { push: false }); if (!$('#oefen').hidden) taalModus('lijst'); }
   const ga = () => {
     el.scrollIntoView({ block: /^casus-/.test(h) ? 'start' : 'center', behavior: (calm() || eerste) ? 'instant' : 'smooth' });
-    if (el.classList.contains('item') || el.classList.contains('term')) {
+    if (el.matches('.item, .term, .lijst-rij')) {
       el.classList.remove('is-new', 'is-flash'); void el.offsetWidth; el.classList.add('is-flash');
     }
   };
@@ -936,7 +789,6 @@ function initPraktijk() {
 
 // ── Casuïstiek: lijst + leesvenster ──
 let casusSel = 0, casusThema = 'Alle';
-const CASUS_ICO = ['eye', 'hand', 'alert'];
 const casusZichtbaar = () => CASUS.map((_, i) => i).filter(i => casusThema === 'Alle' || CASUS[i].thema === casusThema);
 function initCasus() {
   const idx = $('#casus-index'), filt = $('#casus-filter');
@@ -945,7 +797,7 @@ function initCasus() {
   filt.innerHTML = themas.map(t => `<button type="button" class="chip" data-cthema="${esc(t)}" aria-pressed="${t === casusThema}">${t}<span class="chip-n">${t === 'Alle' ? CASUS.length : CASUS.filter(c => c.thema === t).length}</span></button>`).join('');
   idx.innerHTML = CASUS.map((c, i) => `
     <li data-i="${i}"><button type="button" class="casus-pick" id="casus-${i + 1}" data-casus="${i}" aria-controls="casus-view" aria-current="${i === casusSel}">
-      <span class="casus-pick-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+      <span class="casus-pick-n" aria-hidden="true">${i + 1}</span>
       <span class="casus-pick-tag">${c.tag}</span>
       <span class="casus-pick-t">${c.titel}</span>
     </button></li>`).join('');
@@ -1011,19 +863,19 @@ function renderCasusView(anim) {
       <small>${k === 'prev' ? ico('arrow-left') + label : label + ico('arrow-right')}</small><span>${i != null ? CASUS[i].titel : ''}</span></button>`;
   v.innerHTML = `
     <div class="cv-top">
-      <span class="cv-count">Situatie ${String(casusSel + 1).padStart(2, '0')} <small>van ${CASUS.length}</small></span>
-      <span class="tag tone-violet">${c.tag}</span>
+      <span class="cv-count">Situatie ${casusSel + 1} <small>van ${CASUS.length}</small></span>
+      <span class="tag">${c.tag}</span>
       <span class="cv-tools">
         <button class="cv-tool" type="button" data-cv="link" title="Kopieer een link naar deze situatie" aria-label="Kopieer een link naar deze situatie">${ico('link')}</button>
         <button class="cv-tool" type="button" data-cv="print" title="Afdrukken als werkblad voor je team" aria-label="Afdrukken als werkblad voor je team">${ico('printer')}</button>
       </span>
     </div>
-    <blockquote class="cv-scene"><span class="cv-scene-ic">${ico('bubble')}</span><span class="cv-scene-k">De situatie</span><p>${c.titel}</p></blockquote>
+    <blockquote class="cv-scene"><p>${c.titel}</p></blockquote>
     <ol class="cv-steps">${c.blokken.map((b, k) => `
-      <li class="cv-step" style="--k:${k}"><span class="cv-step-ic">${ico(CASUS_ICO[k] || 'spark')}</span>
-        <div><h3><small>${k + 1}</small>${b.kop}</h3><p>${b.tekst}</p></div></li>`).join('')}
+      <li class="cv-step" style="--k:${k}"><span class="cv-step-n" aria-hidden="true">${k + 1}</span>
+        <div><h3>${b.kop}</h3><p>${b.tekst}</p></div></li>`).join('')}
     </ol>
-    ${c.extra ? `<aside class="cv-extra"><span class="cv-extra-ic">${ico('scale')}</span><div><h3>${c.extra.kop}</h3><p>${c.extra.tekst}</p></div></aside>` : ''}
+    ${c.extra ? `<aside class="cv-extra"><div><h3>${c.extra.kop}</h3><p>${c.extra.tekst}</p></div></aside>` : ''}
     ${chips}
     <div class="cv-werkblad">
       <h3>Bespreek in je team</h3>
@@ -1066,7 +918,7 @@ function taalRender(res) {
   return TERM_CATS.filter(c => c !== 'Alle').map(cat => {
     const items = res.filter(t => t.cat === cat);
     if (!items.length) return '';
-    return `<h3 class="term-group-h tone-${TERM_CAT_COLOR[cat] || 'teal'}"><span class="chip-dot" aria-hidden="true"></span><b>${cat}</b><small>${items.length}</small>${TERM_CAT_UITLEG[cat] ? `<span class="term-group-desc">${TERM_CAT_UITLEG[cat]}</span>` : ''}</h3>` + items.map(termKaart).join('');
+    return `<h3 class="term-group-h"><b>${cat}</b><small>${items.length}</small>${TERM_CAT_UITLEG[cat] ? `<span class="term-group-desc">${TERM_CAT_UITLEG[cat]}</span>` : ''}</h3>` + items.map(termKaart).join('');
   }).join('');
 }
 function initTaal() {
@@ -1075,7 +927,7 @@ function initTaal() {
   Filters.termen = maakFilter({
     naam: 'term', items: TERMEN, lijst: tg, teller: $('#term-count'), input: $('#term-q'), reset: $('#term-reset'),
     woord: ['begrip', 'begrippen'], kaart: termKaart, render: taalRender, tekst: t => `${t.woord} ${t.def}`,
-    groepen: [{ key: 'cat', label: 'Soort', el: $('#term-cat'), alle: 'Alle', waarden: TERM_CATS.filter(c => c !== 'Alle'), test: (t, v) => t.cat === v, tone: v => TERM_CAT_COLOR[v] || 'teal' }],
+    groepen: [{ key: 'cat', label: 'Soort', el: $('#term-cat'), alle: 'Alle', waarden: TERM_CATS.filter(c => c !== 'Alle'), test: (t, v) => t.cat === v }],
   });
   $$('[data-taalsort]').forEach(b => b.addEventListener('click', () => {
     taalSort = b.dataset.taalsort;
@@ -1132,7 +984,7 @@ const Oefen = {
         <span class="oefen-bar" aria-hidden="true"><span style="--p:${(this.i / tot) * 100}%"></span></span>
         <span class="oefen-score" aria-label="${this.ok.length} gekend, ${this.nog.length} nog oefenen"><span class="ok">${ico('check')}${this.ok.length}</span><span class="no">${ico('refresh')}${this.nog.length}</span></span>
       </div>
-      <div class="oefen-stage tone-${TERM_CAT_COLOR[t.cat] || 'teal'}">
+      <div class="oefen-stage">
         <div class="oefen-drag${calm() ? '' : ' is-in'}" id="oefen-drag">
           <span class="oefen-stamp ok" aria-hidden="true">Gekend</span><span class="oefen-stamp no" aria-hidden="true">Nog eens</span>
           <button class="oefen-card" type="button" id="oefen-card" aria-pressed="false" aria-label="${esc(zonderQuotes(t.woord))}: draai om voor de betekenis">
@@ -1230,7 +1082,7 @@ function renderVlag() {
   const naamVan = k => VLAGGEN.find(v => v.key === k);
   const stap = s => `
     <div class="vstep" data-vlaggen="${s.vlaggen.join(' ')}">
-      <div class="vstep-top"><span class="vstep-ic">${ico(s.icon)}</span><span class="vstep-flags" aria-hidden="true">${s.vlaggen.map(k => `<i style="--fc:${naamVan(k).kleur}"></i>`).join('')}</span></div>
+      <div class="vstep-top"><span class="vstep-flags" aria-hidden="true">${s.vlaggen.map(k => `<i style="--fc:${naamVan(k).kleur}"></i>`).join('')}</span></div>
       <b>${s.naam}</b>
       <span class="sr-only">Hoort bij: ${zinLijst(s.vlaggen.map(k => naamVan(k).naam.toLowerCase()))}.</span>
       <p>${s.tekst}</p>${s.lijst ? `<ul>${s.lijst.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
@@ -1244,8 +1096,8 @@ function renderVlag() {
     <div class="vflow">${VLAG_STAPPEN.filter(s => !s.verder).map(stap).join('')}</div>
     <div class="vflow-verder"><span class="vflow-k">Hoe ga je verder?</span>${VLAG_STAPPEN.filter(s => s.verder).map(stap).join('')}</div>
     <h3 class="vflow-h">De zes criteria <small>samen bepalen ze welke vlag past</small></h3>
-    <div class="vcrit">${VLAG_CRITERIA.map(c => `<div class="vc"><span class="vc-ic">${ico(c.icon)}</span><b>${c.naam}</b><p>${c.vraag}</p></div>`).join('')}</div>
-    <aside class="vlag-key">${ico('rainbow')}<div><b>Weeg het gedrag, niet de persoon.</b><p>Geaardheid of genderidentiteit is geen criterium. Een koppel van hetzelfde geslacht of een transgender cliënt beoordeel je met dezelfde zes criteria als ieder ander.</p></div></aside>
+    <div class="vcrit">${VLAG_CRITERIA.map(c => `<div class="vc"><b>${c.naam}</b><p>${c.vraag}</p></div>`).join('')}</div>
+    <aside class="vlag-key"><div><b>Weeg het gedrag, niet de persoon.</b><p>Geaardheid of genderidentiteit is geen criterium. Een koppel van hetzelfde geslacht of een transgender cliënt beoordeel je met dezelfde zes criteria als ieder ander.</p></div></aside>
     <p class="vlag-src">Korte samenvatting op basis van Sensoa. Het volledige Vlaggensysteem, met situatieschetsen en vorming, vind je bij Sensoa:
       ${VLAG_BRON.map(b => `<a href="${b.url}" target="_blank" rel="noopener noreferrer">${b.l}${ico('arrow-up-right')}${ext}</a>`).join('')}</p>`;
   el.addEventListener('click', e => { const b = e.target.closest('[data-vlag]'); if (b) kiesVlag(b.dataset.vlag === vlagSel ? null : b.dataset.vlag); });
@@ -1281,7 +1133,7 @@ function renderScan() {
   el.innerHTML = doms.map(d => {
     const qs = SCAN_VRAGEN.map((q, i) => ({ q, i })).filter(x => x.q.domein === d);
     return `<section class="scan-section" id="scan-${slug(d)}" aria-labelledby="scan-h-${slug(d)}">
-      <h3 class="scan-section-h" id="scan-h-${slug(d)}"><span class="scan-dom-ic">${ico(SCAN_ICO[d] || 'spark')}</span>${d}<small data-domn="${esc(d)}"></small></h3>
+      <h3 class="scan-section-h" id="scan-h-${slug(d)}">${d}<small data-domn="${esc(d)}"></small></h3>
       ${qs.map(({ q, i }) => `
         <div class="scan-q" id="sq-${i}">
           <span class="scan-num" aria-hidden="true">${i + 1}</span>
@@ -1292,7 +1144,7 @@ function renderScan() {
         </div>`).join('')}
     </section>`;
   }).join('');
-  $('#scan-domains').innerHTML = doms.map(d => `<a class="scan-dom" href="#scan-${slug(d)}" data-dom="${esc(d)}"><span class="scan-dom-ic">${ico(SCAN_ICO[d] || 'spark')}</span>${d}<small></small></a>`).join('');
+  $('#scan-domains').innerHTML = doms.map(d => `<a class="scan-dom" href="#scan-${slug(d)}" data-dom="${esc(d)}">${d}<small></small></a>`).join('');
   el.addEventListener('click', e => { const b = e.target.closest('.scan-opt'); if (b) scanKies(+b.dataset.q, +b.dataset.v); });
   el.addEventListener('keydown', e => {
     const b = e.target.closest('.scan-opt');
@@ -1330,7 +1182,7 @@ function scanVoortgang() {
     const idx = SCAN_VRAGEN.map((q, i) => (q.domein === d ? i : -1)).filter(i => i >= 0);
     const klaar = idx.filter(i => i in scanAntw).length;
     const chip = $(`.scan-dom[data-dom="${CSS.escape(d)}"]`);
-    if (chip) { chip.classList.toggle('is-done', klaar === idx.length); $('small', chip).textContent = `${klaar}/${idx.length}`; const ic = $('.scan-dom-ic', chip); ic.innerHTML = ico(klaar === idx.length ? 'check' : (SCAN_ICO[d] || 'spark')); }
+    if (chip) { chip.classList.toggle('is-done', klaar === idx.length); $('small', chip).textContent = `${klaar}/${idx.length}`; }
     const kop = $(`[data-domn="${CSS.escape(d)}"]`);
     if (kop) kop.textContent = `${klaar}/${idx.length} beantwoord`;
   });
@@ -1349,7 +1201,7 @@ function scanBand(pct) {
   if (pct <= 72) return { band: 'mid', label: 'Op weg', desc: 'Er gebeurt al heel wat, maar de aanpak is nog niet overal verankerd. Focus op de punten die nog "deels" scoorden om van goodwill naar structureel beleid te gaan.' };
   return { band: 'strong', label: 'Stevig verankerd', desc: 'Inclusie zit stevig in jullie werking. Mooi. Blijf het levend houden via vorming, evaluatie en aandacht voor nieuwe cliënten en medewerkers.' };
 }
-const scanKleur = p => (p < 50 ? 'var(--rose)' : p < 75 ? 'var(--amber)' : 'var(--teal)');
+const scanKleur = p => (p < 50 ? 'var(--rose)' : p < 75 ? 'var(--amber)' : 'var(--brand)');
 // Radardiagram: één as per domein, met (gestippeld) het vorige resultaat
 function radarSVG(dom, vorige) {
   const N = dom.length, cx = 205, cy = 165, R = 100;
@@ -1435,27 +1287,26 @@ function berekenScan() {
       </div>
       <div class="result-grid">
         <div class="result-block">
-          <h3 class="result-h">${ico('compass')}Jullie profiel</h3>
+          <h3 class="result-h">Jullie profiel</h3>
           ${radarSVG(dom, vorige)}
           <p class="radar-legend"><span><i></i>Nu</span>${vorige ? `<span><i class="prev"></i>Vorige scan (${datumNL(vorige.d)})</span>` : ''}</p>
         </div>
         <div class="result-block">
-          <h3 class="result-h">${ico('layers')}Score per domein</h3>
+          <h3 class="result-h">Score per domein</h3>
           <div class="dbars">${dom.map((x, k) => `
             <div class="dbar${x.pct < 50 ? ' is-low' : ''}" style="--c:${scanKleur(x.pct)};--dl:${k * 70}ms">
               <span class="dbar-name">${x.d}</span>
               <span class="dbar-track" role="img" aria-label="${x.d}: ${x.pct} procent"><span class="dbar-fill" data-w="${x.pct}"></span></span>
               <span class="dbar-pct">${x.pct}%</span>
             </div>`).join('')}</div>
-          ${alert.length ? `<h3 class="result-h" style="margin-top:22px">${ico('alert')}Hier zou ik alert voor zijn</h3>
+          ${alert.length ? `<h3 class="result-h" style="margin-top:22px">Hier zou ik alert voor zijn</h3>
             <div class="alert-chips">${alert.map(x => `<span class="alert-chip">${x.d} <small>${x.pct}%</small></span>`).join('')}</div>` : ''}
         </div>
       </div>
       <div class="result-block">
-        <h3 class="result-h">${ico('sparkles')}Waar liggen kansen?</h3>
+        <h3 class="result-h">Waar liggen kansen?</h3>
         <div class="advice">${advies.map(a => `
-          <div class="advice-item"><span class="advice-ic">${ico('arrow-right')}</span>
-            <div><p><strong>${a.t}.</strong> ${a.tekst}</p>${a.dom ? bronChips(a.dom) : ''}</div></div>`).join('')}</div>
+          <div class="advice-item">            <div><p><strong>${a.t}.</strong> ${a.tekst}</p>${a.dom ? bronChips(a.dom) : ''}</div></div>`).join('')}</div>
       </div>
       <div class="result-actions">
         <button class="btn btn-primary" type="button" data-action="scan-download">${ico('download')}Download resultaat (.txt)</button>
@@ -1544,7 +1395,7 @@ function quizStartScherm() {
         <span class="quiz-badge">${ico('clock')}${QUIZ_VRAGEN.length} korte vragen · ± 4 min</span>
         ${best != null ? `<span class="quiz-badge best">${ico('trophy')}Jouw beste score: ${best}/${QUIZ_VRAGEN.length}</span>` : ''}
       </div>
-      <h2 class="h3">Hoe inclusief is <em>jouw reflex?</em></h2>
+      <h2 class="h3">Hoe inclusief reageer jij?</h2>
       <p>Een korte zelftest over taal, kennis en aannames rond seksuele en genderdiversiteit. Niet om te scoren, wel om je eigen reflexen eens tegen het licht te houden. Na elke vraag krijg je meteen een korte duiding.</p>
       <button class="btn btn-primary btn-lg" type="button" data-action="quiz-start">${ico('play')}Start de test</button>
     </div>`;
@@ -1605,12 +1456,12 @@ function quizResultaat() {
         </div>
       </div>
       <div class="result-block">
-        <h3 class="result-h">${ico('check-circle')}Jouw antwoorden</h3>
+        <h3 class="result-h">Jouw antwoorden</h3>
         <p style="margin:-6px 0 14px;color:var(--muted);font-size:.9375rem">Tik op een nummer voor de duiding.</p>
         <div class="recap">${QUIZ_VRAGEN.map((q, i) => { const ok = quiz.antw[i] === q.juist; return `<button type="button" class="${ok ? 'ok' : 'no'}" data-recap="${i}" aria-pressed="false" aria-label="Vraag ${i + 1}: ${ok ? 'juist' : 'fout'}">${i + 1}</button>`; }).join('')}</div>
         <div class="recap-detail" id="recap-detail" aria-live="polite"></div>
       </div>
-      <div class="note-card" style="margin-top:18px">${ico('bulb')}<p>Deze test toetst je eigen reflexen, niet je team. Wil je samen aan de slag? Doe dan de <a href="?tab=scan" data-go="scan">team-zelfscan</a>.</p></div>
+      <div class="note-card" style="margin-top:18px">${ico('bulb')}<p>Deze test toetst je eigen reflexen, niet je team. Wil je het met je team bekijken? Doe dan de <a href="?tab=scan" data-go="scan">team-zelfscan</a>.</p></div>
       <div class="result-actions">
         <button class="btn btn-primary" type="button" data-action="quiz-start">${ico('refresh')}Opnieuw testen</button>
         <button class="btn btn-ghost" type="button" data-go="taal">${ico('book')}Naar de taalgids</button>
@@ -1680,8 +1531,7 @@ function casusGa(go) {
 // telkens met de reden erbij. Beleid zit er bewust niet in. De keuzes staan in de URL:
 // een resultaat is te delen, en de terugknop van de browser gaat stap voor stap terug.
 const WW_STAP = Object.fromEntries(WW_STAPPEN.map(s => [s.key, s]));
-const nn = n => String(n).padStart(2, '0');
-const WW_CASUS = CASUS.map((c, i) => ({ val: String(i + 1), t: c.titel, tag: c.tag, thema: c.thema, tone: 'violet', zin: `${nn(i + 1)} · ${c.tag.toLowerCase()}` }));
+const WW_CASUS = CASUS.map((c, i) => ({ val: String(i + 1), t: c.titel, tag: c.tag, thema: c.thema, zin: `${i + 1} · ${c.tag.toLowerCase()}` }));
 const wwOpties = key => (key === 'casus' ? WW_CASUS : WW_STAP[key].opties);
 const wwOptie = (key, val) => wwOpties(key).find(o => o.val === val);
 const wwZin = (key, val) => { const o = wwOptie(key, val); return o ? o.zin || o.kort || o.t : ''; };
@@ -1701,11 +1551,10 @@ const WW_VOOR = {
 };
 const WW_THEMA_TOOL = { 'Seksualiteit & Identiteit': 'relaties', 'Gender & Trans': 'gender', 'Beleid & Organisatie': 'werking' };
 const WW_GEWICHT = [10, 7, 5]; // hoofdthema · tweede thema · de rest
-const WW_ORG_ICO = { 'Begeleiding & Advies': 'hand', 'Ontmoeting & Activiteiten': 'users', 'Info & Ondersteuning': 'info', 'Anonieme steun': 'chat' };
 const WW_SOORT = {
-  prak: { t: 'Uit de praktijk', kort: 'Praktijk', icon: 'bulb', tone: 'violet', zicht: 3, een: 'instrument of casus', meer: 'instrumenten en casussen', alle: 'Naar de Praktijk-pagina' },
-  tool: { t: 'Tools & methodieken', kort: 'Tools', icon: 'tool', tone: 'teal', zicht: 4, een: 'tool', meer: 'tools', alle: 'Naar alle tools' },
-  org: { t: 'Organisaties', kort: 'Organisaties', icon: 'users', tone: 'blue', zicht: 4, een: 'organisatie', meer: 'organisaties', alle: 'Naar alle organisaties' },
+  prak: { t: 'Uit de praktijk', kort: 'Praktijk', icon: 'bulb', zicht: 3, een: 'instrument of casus', meer: 'instrumenten en casussen', alle: 'Naar de Praktijk-pagina' },
+  tool: { t: 'Tools & methodieken', kort: 'Tools', icon: 'tool', zicht: 4, een: 'tool', meer: 'tools', alle: 'Naar alle tools' },
+  org: { t: 'Organisaties', kort: 'Organisaties', icon: 'users', zicht: 4, een: 'organisatie', meer: 'organisaties', alle: 'Naar alle organisaties' },
 };
 const WW_CTA = { taal: 'Open de taalgids', vlag: 'Bekijk het Vlaggensysteem', scan: 'Start de zelfscan', quiz: 'Doe de test', casus: 'Bekijk de casuïstiek' };
 
@@ -1879,8 +1728,8 @@ function wwVraagHTML(tel) {
   const knop = o => {
     const i = n++;
     const casus = key === 'casus';
-    return `<button class="ww-opt tone-${o.tone || 'teal'}${casus ? ' ww-opt-casus' : ''}" type="button" data-ww="${key}" data-val="${esc(o.val)}" aria-pressed="${a[key] === o.val}" style="--ad:${calm() ? 0 : i * 40}ms">
-      ${casus ? `<span class="ww-opt-n" aria-hidden="true">${nn(o.val)}</span>` : `<span class="ww-opt-ic">${ico(o.icon || 'spark')}</span>`}
+    return `<button class="ww-opt${casus ? ' ww-opt-casus' : ''}" type="button" data-ww="${key}" data-val="${esc(o.val)}" aria-pressed="${a[key] === o.val}" style="--ad:${calm() ? 0 : i * 40}ms">
+      ${casus ? `<span class="ww-opt-n" aria-hidden="true">${o.val}</span>` : ''}
       <span class="ww-opt-txt">${casus ? `<small class="ww-opt-tag">${o.tag}</small>` : ''}<b>${o.t}</b>${o.d ? `<small>${o.d}</small>` : ''}</span>
       <span class="ww-opt-end" aria-hidden="true">${i < 9 ? `<kbd class="kbd">${i + 1}</kbd>` : ''}${ico('check', 'ww-opt-check')}</span>
     </button>`;
@@ -1910,8 +1759,8 @@ function wwVraagHTML(tel) {
       <ol class="ww-route" style="--p:${v.p == null ? 0 : v.p}" data-p="${f.length > 1 ? idx / (f.length - 1) : 0}">${route}</ol>
       <div class="ww-live">
         <p class="ww-live-top"><span class="ww-live-n" data-tel="${tel.n}">${v.n}</span><span class="ww-live-t">${tel.leeg ? 'items in de gids.<br> Elke keuze filtert.' : 'suggesties passen<br> bij je keuzes.'}</span></p>
-        <span class="ww-live-bar" aria-hidden="true">${SG.map(g => `<i class="tone-${WW_SOORT[g].tone}" style="--g:${v[g]}" data-g="${tel[g]}"></i>`).join('')}</span>
-        <ul class="ww-live-leg">${SG.map(g => `<li class="tone-${WW_SOORT[g].tone}"><span class="chip-dot" aria-hidden="true"></span>${WW_SOORT[g].kort}<b>${tel[g]}</b></li>`).join('')}</ul>
+        <span class="ww-live-bar" aria-hidden="true">${SG.map(g => `<i style="--g:${v[g]}" data-g="${tel[g]}"></i>`).join('')}</span>
+        <ul class="ww-live-leg">${SG.map(g => `<li>${WW_SOORT[g].kort}<b>${tel[g]}</b></li>`).join('')}</ul>
       </div>
     </nav>
     <div class="ww-stage ${wwRich < 0 ? 'is-terug' : 'is-verder'}">
@@ -1936,14 +1785,14 @@ function wwTabHref(tab, a) {
   return `/praktijk/?tab=taal${cat ? '&cat=' + encodeURIComponent(cat) : ''}`;
 }
 function wwPrakInfo(it, a) {
-  if (it.c) return { tone: 'violet', icon: 'bubble', k: `Casus ${nn(it.n)} · ${it.c.tag}`, t: it.c.titel, d: it.c.blokken[0].tekst, href: `/praktijk/?tab=casus#casus-${it.n}`, cta: 'Lees de situatie' };
+  if (it.c) return { icon: 'bubble', k: `Casus ${it.n} · ${it.c.tag}`, t: it.c.titel, d: it.c.blokken[0].tekst, href: `/praktijk/?tab=casus#casus-${it.n}`, cta: 'Lees de situatie' };
   const p = it.p;
-  return { tone: p.tone, icon: p.icon, k: 'Instrument', t: p.t, d: p.d, href: wwTabHref(p.tab, a), cta: WW_CTA[p.tab] };
+  return { icon: p.icon, k: 'Instrument', t: p.t, d: p.d, href: wwTabHref(p.tab, a), cta: WW_CTA[p.tab] };
 }
 function wwPrakKaart(it, a, i, extra) {
   const k = wwPrakInfo(it, a);
-  return `<a class="ww-pk tone-${k.tone}${extra ? ' ww-extra' : ''}" href="${k.href}" style="--ad:${Math.min(i, 6) * 50}ms"${extra ? ' hidden' : ''}>
-    <span class="ww-pk-top"><span class="ww-pk-ic">${ico(k.icon)}</span><span class="ww-pk-k">${k.k}</span></span>
+  return `<a class="ww-pk${extra ? ' ww-extra' : ''}" href="${k.href}" style="--ad:${Math.min(i, 6) * 50}ms"${extra ? ' hidden' : ''}>
+    <span class="ww-pk-k">${k.k}</span>
     <span class="ww-pk-t">${k.t}</span>
     <span class="ww-pk-d">${kort(k.d, 125)}</span>
     ${wwWaarom(it.waarom)}
@@ -1952,8 +1801,7 @@ function wwPrakKaart(it, a, i, extra) {
 }
 function wwToolKaart(it, a, i, extra) {
   const t = it.t;
-  return `<article class="ww-row tone-${THEMA_TONE[t.thema] || 'teal'}${extra ? ' ww-extra' : ''}" style="--ad:${Math.min(i, 6) * 50}ms"${extra ? ' hidden' : ''}>
-    <span class="ww-row-ic">${ico('tool')}</span>
+  return `<article class="ww-row${extra ? ' ww-extra' : ''}" style="--ad:${Math.min(i, 6) * 50}ms"${extra ? ' hidden' : ''}>
     <div class="ww-row-body">
       <h4 class="ww-row-t"><a href="${t.url}" target="_blank" rel="noopener noreferrer">${t.title}${ext}</a></h4>
       <p class="ww-row-sub">${t.org} <span aria-hidden="true">·</span> ${ico(DOELGROEP_ICO[t.doelgroep] || 'users')}${t.doelgroep}${t.land === 'NL' ? ' <span aria-hidden="true">·</span> uit Nederland' : ''}</p>
@@ -1965,8 +1813,7 @@ function wwToolKaart(it, a, i, extra) {
 }
 function wwOrgKaart(it, a, i, extra) {
   const o = it.o, tekst = o.beschrijving.split(/\s*Let op:\s*/)[0];
-  return `<article class="ww-row tone-${TYPE_TONE[o.type] || 'blue'}${extra ? ' ww-extra' : ''}" style="--ad:${Math.min(i, 6) * 50}ms"${extra ? ' hidden' : ''}>
-    <span class="ww-row-ic">${ico(WW_ORG_ICO[o.type] || 'users')}</span>
+  return `<article class="ww-row${extra ? ' ww-extra' : ''}" style="--ad:${Math.min(i, 6) * 50}ms"${extra ? ' hidden' : ''}>
     <div class="ww-row-body">
       <h4 class="ww-row-t"><a href="${o.url}" target="_blank" rel="noopener noreferrer">${o.naam}${ext}</a></h4>
       <p class="ww-row-sub">${ico('pin')}${REGIO_KORT(o.regio)} <span aria-hidden="true">·</span> ${o.type}</p>
@@ -2015,14 +1862,14 @@ function wwVoorproef(tab, a) {
       <ol class="ww-quiz-o ww-vp-extra">${q.opties.map((o, i) => `<li><span aria-hidden="true">${'ABC'[i]}</span>${o}</li>`).join('')}</ol></div>
       <p class="ww-side-foot">${ico('trophy')}${best != null ? `Je beste score tot nu: ${best} op ${QUIZ_VRAGEN.length}.` : `${QUIZ_VRAGEN.length} vragen, telkens met uitleg bij het antwoord.`}</p>`;
   }
-  return `<ol class="ww-steps">${CASUS.slice(0, 3).map((c, i) => `<li${i > 1 ? ' class="ww-vp-extra"' : ''}><span class="ww-steps-ic">${nn(i + 1)}</span><div><b>${c.tag}</b><p>${c.titel}</p></div></li>`).join('')}</ol>
+  return `<ol class="ww-steps">${CASUS.slice(0, 3).map((c, i) => `<li${i > 1 ? ' class="ww-vp-extra"' : ''}><span class="ww-steps-ic">${i + 1}</span><div><b>${c.tag}</b><p>${c.titel}</p></div></li>`).join('')}</ol>
     <p class="ww-side-foot">${ico('bubble')}${CASUS.length} situaties, elk met duiding en handvatten.</p>`;
 }
 function wwTop(it, a) {
-  let tone, kop, titel, tekst, knoppen, zij;
+  let kop, titel, tekst, knoppen, zij;
   if (it.c) {
     const c = it.c, ic = ['eye', 'hand', 'alert'];
-    tone = 'violet'; kop = `Casus ${nn(it.n)} · ${c.tag}`; titel = c.titel; tekst = c.blokken[0].tekst;
+    kop = `Casus ${it.n} · ${c.tag}`; titel = c.titel; tekst = c.blokken[0].tekst;
     knoppen = `<a class="btn btn-sm ww-btn" href="/praktijk/?tab=casus#casus-${it.n}">Lees de handvatten${ico('arrow-right')}</a>`;
     const verder = (c.chips || []).filter(ch => !String(ch.go || '').startsWith('beleid')).map(ch => (ch.url
       ? `<a class="casus-chip" href="${ch.url}" target="_blank" rel="noopener noreferrer">${ch.l}${ico('arrow-up-right')}${ext}</a>`
@@ -2031,12 +1878,11 @@ function wwTop(it, a) {
       ${verder ? `<div class="ww-top-chips ww-vp-extra"><span class="ww-top-chips-k">Verder</span>${verder}</div>` : ''}`;
   } else if (it.p) {
     const p = it.p;
-    tone = p.tone; kop = 'Instrument uit de praktijk'; titel = p.t; tekst = p.d;
+    kop = 'Instrument uit de praktijk'; titel = p.t; tekst = p.d;
     knoppen = `<a class="btn btn-sm ww-btn" href="${wwTabHref(p.tab, a)}">${WW_CTA[p.tab]}${ico('arrow-right')}</a>`;
     zij = wwVoorproef(p.tab, a);
   } else {
     const o = it.o, t = it.t, url = (o || t).url;
-    tone = o ? TYPE_TONE[o.type] || 'blue' : THEMA_TONE[t.thema] || 'teal';
     kop = o ? o.type : `Tool · ${t.thema}`; titel = o ? o.naam : t.title; tekst = (o ? o.beschrijving.split(/\s*Let op:\s*/)[0] : t.beschrijving);
     knoppen = `<a class="btn btn-sm ww-btn" href="${url}" target="_blank" rel="noopener noreferrer">${o ? 'Bezoek de website' : 'Bekijk de tool'}${ico('arrow-up-right')}${ext}</a>`
       + (o && o.telefoon ? `<a class="btn btn-ghost btn-sm" href="tel:${o.telefoon.replace(/\s/g, '')}">${ico('phone')}Bel ${o.telefoon}</a>` : '');
@@ -2048,7 +1894,7 @@ function wwTop(it, a) {
     </div>
     ${o ? `<p class="ww-side-foot">${ico('info')}Tip: neem eerst even contact op. Zo hoor je wat er nu loopt en of het aanbod past.</p>` : ''}`;
   }
-  return `<section class="ww-top tone-${tone}" data-sec="${it.soort}" aria-labelledby="ww-top-t" style="--ad:60ms">
+  return `<section class="ww-top" data-sec="${it.soort}" aria-labelledby="ww-top-t" style="--ad:60ms">
     <div class="ww-top-main">
       <p class="ww-top-k"><span class="ww-top-star">${ico('star')}Begin hier</span><span>${kop}</span></p>
       <h3 class="ww-top-t" id="ww-top-t">${titel}</h3>
@@ -2092,9 +1938,8 @@ function wwSectie(g, items, a, r) {
   if (!items.length && !hint) return '';
   const kaart = { prak: wwPrakKaart, tool: wwToolKaart, org: wwOrgKaart }[g];
   const meer = items.length - S.zicht;
-  return `<section class="ww-sec tone-${S.tone}" data-sec="${g}" aria-labelledby="ww-h-${g}">
+  return `<section class="ww-sec" data-sec="${g}" aria-labelledby="ww-h-${g}">
     <header class="ww-sec-head">
-      <span class="ww-sec-ic">${ico(S.icon)}</span>
       <div><h3 class="ww-sec-t" id="ww-h-${g}">${S.t}<span class="ww-sec-n">${r[g].length}</span></h3><p>${wwFilterZin(g, a)}</p></div>
     </header>
     ${hint}
@@ -2107,8 +1952,8 @@ function wwSectie(g, items, a, r) {
 }
 function wwKeuzeVeld(key, val, label) {
   const o = wwOptie(key, val) || {};
-  return `<label class="ww-tok tone-${o.tone || 'teal'}"><span class="sr-only">${label}: </span><span class="ww-tok-v" aria-hidden="true">${esc(wwZin(key, val))}</span>${ico('chevron-down')}<select data-ww-tok="${key}">${wwOpties(key).map(x =>
-    `<option value="${esc(x.val)}"${x.val === val ? ' selected' : ''}>${esc(key === 'casus' ? `${nn(x.val)}. ${x.t}` : x.kort || x.t)}</option>`).join('')}</select></label>`;
+  return `<label class="ww-tok"><span class="sr-only">${label}: </span><span class="ww-tok-v" aria-hidden="true">${esc(wwZin(key, val))}</span>${ico('chevron-down')}<select data-ww-tok="${key}">${wwOpties(key).map(x =>
+    `<option value="${esc(x.val)}"${x.val === val ? ' selected' : ''}>${esc(key === 'casus' ? `${x.val}. ${x.t}` : x.kort || x.t)}</option>`).join('')}</select></label>`;
 }
 function wwResultaatHTML() {
   const a = ww.antw, r = wwResultaten(a);
@@ -2123,8 +1968,7 @@ function wwResultaatHTML() {
   return `<div class="ww-res">
     <header class="ww-res-head">
       <div class="ww-res-intro">
-        <p class="ww-res-k">${ico('check-circle')}Jouw wegwijzer</p>
-        <h2 class="ww-res-title" id="ww-res-title" tabindex="-1">${n ? `${n} ${n === 1 ? 'suggestie' : 'suggesties'} op maat` : 'Geen directe match'}</h2>
+        <h2 class="ww-res-title" id="ww-res-title" tabindex="-1">${n ? `${n} ${n === 1 ? 'suggestie' : 'suggesties'} voor jouw situatie` : 'Geen directe match'}</h2>
         <p class="ww-zin">${zin}</p>
         <p class="ww-zin-hint">${ico('edit')}Wijzig een keuze in de zin hierboven en het resultaat past zich meteen aan.</p>
       </div>
@@ -2135,7 +1979,7 @@ function wwResultaatHTML() {
       </div>
     </header>
     ${n ? `<nav class="ww-tabs" aria-label="Toon enkel"><div class="ww-tabs-in">${tabs.map(([k, t, c]) =>
-      `<button type="button" data-ww-tab="${k}"${k !== 'alles' ? ` class="tone-${WW_SOORT[k].tone}"` : ''} aria-pressed="${wwTab === k}"${c ? '' : ' disabled'}>${k !== 'alles' ? '<span class="chip-dot" aria-hidden="true"></span>' : ''}${t}<span class="ww-tabs-n">${c}</span></button>`).join('')}</div></nav>
+      `<button type="button" data-ww-tab="${k}" aria-pressed="${wwTab === k}"${c ? '' : ' disabled'}>${t}<span class="ww-tabs-n">${c}</span></button>`).join('')}</div></nav>
     ${top ? wwTop(top, a) : ''}
     ${volgorde.map(g => wwSectie(g, r[g].filter(x => x !== top), a, r)).join('')}`
     : `<div class="empty ww-leeg"><b>Niets dat precies bij deze combinatie past</b>Pas hierboven een keuze aan, of bekijk de volledige overzichten.<br><a class="btn btn-ghost btn-sm" href="/praktijk/">Praktijk</a> <a class="btn btn-ghost btn-sm" href="/tools/">Tools</a> <a class="btn btn-ghost btn-sm" href="/organisaties/">Organisaties</a></div>`}
@@ -2259,28 +2103,7 @@ function initWegwijzer() {
   renderWegwijzer(false);
 }
 
-// ── 11. OVER ───────────────────────────────────────────────────────────────────
-function initOverLogo() {
-  const logo = $('#about-logo');
-  if (!logo || calm() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const stage = logo.closest('.about-hero') || logo;
-  let lx = 0, ly = 0, wacht = false;
-  const pas = () => {
-    wacht = false;
-    const r = logo.getBoundingClientRect();
-    const dx = Math.max(-1.4, Math.min(1.4, (lx - (r.left + r.width / 2)) / (r.width / 2)));
-    const dy = Math.max(-1.4, Math.min(1.4, (ly - (r.top + r.height / 2)) / (r.height / 2)));
-    logo.style.setProperty('--rx', (dx * 14).toFixed(2) + 'deg');
-    logo.style.setProperty('--ry', (-dy * 14).toFixed(2) + 'deg');
-    logo.style.setProperty('--mx', ((dx * 0.5 + 0.5) * 100).toFixed(1) + '%');
-    logo.style.setProperty('--my', ((dy * 0.5 + 0.5) * 100).toFixed(1) + '%');
-    logo.classList.add('is-hover');
-  };
-  stage.addEventListener('pointermove', e => { lx = e.clientX; ly = e.clientY; if (!wacht) { wacht = true; requestAnimationFrame(pas); } });
-  stage.addEventListener('pointerleave', () => { logo.style.setProperty('--rx', '0deg'); logo.style.setProperty('--ry', '0deg'); logo.classList.remove('is-hover'); });
-}
-
-// ── 12. ACTIES & START ─────────────────────────────────────────────────────────
+// ── 11. ACTIES & START ─────────────────────────────────────────────────────────
 const ACT = {
   search: () => Zoek.open(),
   help: () => Dlg.open('dlg-help'),
@@ -2351,9 +2174,7 @@ function start() {
   stap('dialogen', () => Dlg.init());
   stap('hulp', renderHulp);
   stap('zoeken', () => Zoek.init());
-  stap('hero', initHero);
-  stap('marquee', initMarquee);
-  stap('bento', initBento);
+  stap('home', initHome);
   stap('kaarten', () => {
     deelKaarten();
     if (!$('#deck')) return;
@@ -2366,10 +2187,7 @@ function start() {
   stap('praktijk', initPraktijk);
   stap('quiz', initQuiz);
   stap('wegwijzer', initWegwijzer);
-  stap('over', initOverLogo);
-  stap('spot', initSpot);
   stap('tellers', initTellers);
-  stap('onthullen', () => initReveal());
   stap('hash', focusHash);
   addEventListener('hashchange', focusHash);
 }
