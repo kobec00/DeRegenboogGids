@@ -7,8 +7,8 @@
   <meta name="description" content="{{ page.description }}" />
   <meta name="author" content="Kobe Cornelis" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#FBF8F4" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1B2220" media="(prefers-color-scheme: dark)" />
   <!-- Social preview (Open Graph + Twitter) -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ page.title }}" />
@@ -21,12 +21,12 @@
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="De Regenbooggids: inclusiever begeleiden, alles op één plek. Tools, organisaties en beleid rond LGBTQ+ en verstandelijke beperking in de Vlaamse zorg." />
+  <meta property="og:image:alt" content="De Regenbooggids, een gids voor begeleiders. Tools, organisaties en beleid rond LGBTQ+ en verstandelijke beperking in de Vlaamse zorg." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ page.title }}" />
   <meta name="twitter:description" content="{{ page.description }}" />
   <meta name="twitter:image" content="{{ site.url }}/og-image.jpg" />
-  <meta name="twitter:image:alt" content="De Regenbooggids: inclusiever begeleiden, alles op één plek. Tools, organisaties en beleid rond LGBTQ+ en verstandelijke beperking in de Vlaamse zorg." />
+  <meta name="twitter:image:alt" content="De Regenbooggids, een gids voor begeleiders. Tools, organisaties en beleid rond LGBTQ+ en verstandelijke beperking in de Vlaamse zorg." />
   <link rel="canonical" href="{{ site.url }}{{ page.url }}" />
   <!-- Structured data (schema.org) voor betere vindbaarheid in Google -->
   <script type="application/ld+json">
@@ -38,7 +38,7 @@
         "@id": "{{ site.url }}/#website",
         "url": "{{ site.url }}/",
         "name": "De Regenbooggids",
-        "description": "Praktische hub voor begeleiders en organisaties in de Vlaamse zorg: tools, methodieken, contactorganisaties en beleid rond LGBTQ+ en genderdiversiteit bij cliënten met een verstandelijke beperking.",
+        "description": "Gids voor begeleiders en organisaties in de Vlaamse zorg: tools, methodieken, contactorganisaties en beleid rond LGBTQ+ en genderdiversiteit bij cliënten met een verstandelijke beperking.",
         "inLanguage": "nl-BE",
         "author": { "@id": "{{ site.url }}/#author" },
         "publisher": { "@id": "{{ site.url }}/#author" }
@@ -83,15 +83,13 @@
       if (m === 'a11y') d.classList.add('a11y');
       else if (m === 'dark' || (m !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark');
       d.classList.add('js');
-      // Een overgeslagen pagina-overgang is geen fout: vang de afgewezen belofte op
-      ['pageswap', 'pagereveal'].forEach(function (t) {
-        window.addEventListener(t, function (e) { if (e.viewTransition) e.viewTransition.ready.catch(function () {}); });
-      });
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,0..100;1,9..144,400..700,0..100&family=Figtree:ital,wght@0,400..800;1,400..600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet" />
+  <!-- Fraunces enkel voor de naam in het logo: text= laadt alleen die letters -->
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,650,100&text=De%20Regenbooggids&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   {% if page.tijdlijn %}<link rel="stylesheet" href="/assets/css/tijdlijn.css" />{% endif %}
   <!-- Umami-statistieken (bezoekersaantallen) -->
@@ -253,7 +251,7 @@
         </span>
         <span class="brand-name">De Regenbooggids</span>
       </a>
-      <p>Een praktische hub voor begeleiders en organisaties in de Vlaamse zorg, rond LGBTQ+ en genderdiversiteit bij cliënten met een verstandelijke beperking.</p>
+      <p>Een gids voor begeleiders en organisaties in de Vlaamse zorg, rond LGBTQ+ en genderdiversiteit bij cliënten met een verstandelijke beperking.</p>
       <div class="footer-actions">
         <button class="btn btn-ghost btn-sm" type="button" data-action="doneer"><svg class="i"><use href="#i-heart"/></svg>Steun een organisatie</button>
         <a class="footer-social" href="https://www.facebook.com/profile.php?id=61590834913011" target="_blank" rel="noopener noreferrer" title="De Regenbooggids op Facebook" aria-label="De Regenbooggids op Facebook (opent in nieuw tabblad)"><svg class="i" aria-hidden="true"><use href="#i-facebook"/></svg></a>
@@ -290,21 +288,17 @@
     <p>Laatst bijgewerkt: {{ site.laatst_bijgewerkt }} <span aria-hidden="true">·</span> Controleer steeds de actuele info bij de bron.</p>
     <p>Anonieme bezoekersstatistieken via Umami <span aria-hidden="true">·</span> geen cookies, geen persoonsgegevens <span aria-hidden="true">·</span> <a href="/over/#privacy">Meer info</a></p>
   </div>
-  <div class="footer-arc" aria-hidden="true">
-    <svg viewBox="0 0 1200 250" preserveAspectRatio="xMidYMin meet"><path class="r1" d="M40 600A560 560 0 0 1 1160 600"/><path class="r2" d="M80 600A520 520 0 0 1 1120 600"/><path class="r3" d="M120 600A480 480 0 0 1 1080 600"/><path class="r4" d="M160 600A440 440 0 0 1 1040 600"/><path class="r5" d="M200 600A400 400 0 0 1 1000 600"/><path class="r6" d="M240 600A360 360 0 0 1 960 600"/></svg>
-  </div>
 </footer>
 
 <!-- ── HULP NODIG? (altijd bereikbaar) ── -->
 <button class="help-fab" id="help-fab" type="button" data-action="help" aria-haspopup="dialog">
-  <svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span class="help-fab-txt">Hulp nodig?</span><span class="help-fab-pulse" aria-hidden="true"></span>
+  <svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span class="help-fab-txt">Hulp nodig?</span>
 </button>
 
 <!-- ── DIALOGEN ── -->
 <dialog class="dlg dlg-help" id="dlg-help" aria-labelledby="help-title">
   <div class="dlg-head">
     <button class="dlg-close" type="button" data-close aria-label="Sluiten"><svg class="i"><use href="#i-x"/></svg></button>
-    <p class="dlg-eyebrow"><svg class="i"><use href="#i-heart"/></svg>Snelle hulp</p>
     <h2 class="dlg-title" id="help-title">Je staat er niet alleen voor</h2>
     <p class="dlg-sub">Gratis en anoniem. Voor jezelf, voor een cliënt of voor een naaste. Bij elke lijn kan je bellen of chatten. Let op: niet elke lijn is dag en nacht bereikbaar, check de uren.</p>
   </div>
@@ -317,7 +311,6 @@
 <dialog class="dlg dlg-fun" id="dlg-fun" aria-labelledby="fun-title">
   <div class="dlg-head">
     <button class="dlg-close" type="button" data-close aria-label="Sluiten"><svg class="i"><use href="#i-x"/></svg></button>
-    <p class="dlg-eyebrow"><svg class="i"><use href="#i-sparkles"/></svg>Fun fact</p>
     <h2 class="dlg-title" id="fun-title"></h2>
   </div>
   <div class="dlg-body dlg-text" id="fun-body"></div>
@@ -326,29 +319,25 @@
 <dialog class="dlg dlg-doneer" id="dlg-doneer" aria-labelledby="doneer-title">
   <div class="dlg-head">
     <button class="dlg-close" type="button" data-close aria-label="Sluiten"><svg class="i"><use href="#i-x"/></svg></button>
-    <p class="dlg-eyebrow"><svg class="i"><use href="#i-heart"/></svg>Steun het werkveld</p>
     <h2 class="dlg-title" id="doneer-title">Doneren aan een organisatie</h2>
     <p class="dlg-sub">Onderstaande knoppen brengen je rechtstreeks naar de officiële donatiepagina van elke organisatie.</p>
   </div>
   <div class="dlg-body doneer-list">
-    <a class="doneer-line" href="https://www.cavaria.be/steun" target="_blank" rel="noopener noreferrer" style="--tone: var(--teal); --tone-bg: var(--teal-bg)">
-      <span class="doneer-ic"><svg class="i"><use href="#i-users"/></svg></span>
+    <a class="doneer-line" href="https://www.cavaria.be/steun" target="_blank" rel="noopener noreferrer">
       <span class="doneer-body">
         <span class="doneer-naam">çavaria <span class="doneer-tag">LGBTI+</span></span>
         <span class="doneer-desc">Vlaamse belangenverdediger van holebi-, trans- en intersekse personen. Fiscaal attest vanaf 40 euro.</span>
       </span>
       <svg class="i doneer-arrow" aria-hidden="true"><use href="#i-arrow-up-right"/></svg><span class="sr-only"> (opent in nieuw tabblad)</span>
     </a>
-    <a class="doneer-line" href="https://www.weljong.be/donate" target="_blank" rel="noopener noreferrer" style="--tone: var(--violet); --tone-bg: var(--violet-bg)">
-      <span class="doneer-ic"><svg class="i"><use href="#i-user"/></svg></span>
+    <a class="doneer-line" href="https://www.weljong.be/donate" target="_blank" rel="noopener noreferrer">
       <span class="doneer-body">
         <span class="doneer-naam">Wel Jong <span class="doneer-tag">LGBTQ+ jongeren</span></span>
         <span class="doneer-desc">De grootste organisatie voor LGBTQ+ jongeren in Vlaanderen en Brussel. Fiscaal attest vanaf 40 euro.</span>
       </span>
       <svg class="i doneer-arrow" aria-hidden="true"><use href="#i-arrow-up-right"/></svg><span class="sr-only"> (opent in nieuw tabblad)</span>
     </a>
-    <a class="doneer-line" href="https://www.lumi.be/ik-wil-helpen/geef-een-gift" target="_blank" rel="noopener noreferrer" style="--tone: var(--blue); --tone-bg: var(--blue-bg)">
-      <span class="doneer-ic"><svg class="i"><use href="#i-chat"/></svg></span>
+    <a class="doneer-line" href="https://www.lumi.be/ik-wil-helpen/geef-een-gift" target="_blank" rel="noopener noreferrer">
       <span class="doneer-body">
         <span class="doneer-naam">Lumi <span class="doneer-tag">infolijn</span></span>
         <span class="doneer-desc">De gratis en anonieme onthaal- en infolijn van çavaria voor vragen over gender, geslacht en seksuele oriëntatie. Ook voor begeleiders en naasten.</span>

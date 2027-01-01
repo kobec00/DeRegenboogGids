@@ -1,12 +1,10 @@
 <div align="center">
 
-<a href="https://deregenbooggids.be"><img src="og-image.jpg" alt="De Regenbooggids: inclusiever begeleiden, alles op één plek. Tools, organisaties en beleid rond LGBTQ+ en verstandelijke beperking in de Vlaamse zorg." width="100%"></a>
+<a href="https://deregenbooggids.be"><img src="og-image.jpg" alt="De Regenbooggids, een gids voor begeleiders. Tools, organisaties en beleid rond LGBTQ+ en verstandelijke beperking in de Vlaamse zorg." width="100%"></a>
 
 # De Regenbooggids
 
-**Inclusiever begeleiden. Alles op één plek.**
-
-Een praktische hub voor begeleiders en organisaties in de Vlaamse zorg, rond LGBTQ+ en genderdiversiteit<br>bij cliënten met een verstandelijke beperking.
+Een gids voor begeleiders en organisaties in de Vlaamse zorg, rond LGBTQ+ en genderdiversiteit<br>bij cliënten met een verstandelijke beperking.
 
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fderegenbooggids.be&label=deregenbooggids.be&up_message=online&down_message=offline&up_color=ee6f9c&style=flat-square)](https://deregenbooggids.be)
 [![Laatste commit](https://img.shields.io/github/last-commit/kobec00/DeRegenboogGids?label=laatste%20update&color=f4a44a&style=flat-square)](https://github.com/kobec00/DeRegenboogGids/commits/main)
@@ -58,7 +56,7 @@ De site is het praktijkproduct bij een graduaatsproef (Graduaat Orthopedagogisch
 
 | | Pagina | URL | Wat vind je er? |
 |:-:|---|---|---|
-| 🏠 | **Home** | [`/`](https://deregenbooggids.be/) | Hero met geanimeerde regenboog, live tellers, ingangen naar elk onderdeel, taalkaarten om te draaien, een strook mijlpalen en de hulplijnen. |
+| 🏠 | **Home** | [`/`](https://deregenbooggids.be/) | Zoekveld, een inhoudslijst met ingangen naar elk onderdeel, de Wegwijzer, taalkaarten om te draaien, een strook mijlpalen en de hulplijnen. |
 | 🧭 | **Wegwijzer** | [`/wegwijzer/`](https://deregenbooggids.be/wegwijzer/) | Keuzehulp: twee of drie vragen (voor wie, welk thema, eventueel welke situatie of regio) → een selectie op maat uit de praktijkinstrumenten, casussen, tools en organisaties, telkens met de reden erbij. |
 | 🛠️ | **Tools** | [`/tools/`](https://deregenbooggids.be/tools/) | Werkboeken, methodieken en websites, te filteren op thema en doelgroep. Nederlands materiaal krijgt het label *Uit Nederland*. |
 | 👥 | **Organisaties** | [`/organisaties/`](https://deregenbooggids.be/organisaties/) | Verenigingen, steunpunten en infolijnen, te filteren op regio en type. Werkingen die mogelijk niet meer actief zijn, staan apart onderaan. |
@@ -80,7 +78,6 @@ flowchart LR
     subgraph build["Jekyll · GitHub Pages"]
         cfg["_config.yml"] --> layout["_layouts/default.html<br/>head · nav · footer · dialogen"]
         pages["pagina's<br/>map/index.html"] --> layout
-        inc["_includes/embleem-*.html"] --> pages
     end
     layout -->|statische HTML met lege containers| browser(("Browser"))
     data["assets/js/data.js<br/>⭐ alle inhoud"] --> main["assets/js/main.js<br/>rendert + interactie"]
@@ -113,13 +110,12 @@ flowchart LR
 | 3 | Navigatie | Sticky menu, mobiel menu (popover) |
 | 4 | Dialogen | Hulplijnen, fun facts, doneren |
 | 5 | Zoeken | Command palette met <kbd>Ctrl</kbd> <kbd>K</kbd>, index uit `data.js`, toetsenbordnavigatie |
-| 6 | Onthullen & tellers | Scroll-animaties en optellende cijfers |
-| 7 | Home | Hero, marquee, bento-raster, taalkaarten, mijlpalen-strook |
+| 6 | Tellers | Aantallen uit `data.js` in de tekst invullen |
+| 7 | Home | Aantallen per regio, taalkaarten, mijlpalen-strook |
 | 8 | Kaarten & filters | `maakFilter()`: herbruikbare filterlijst (zoekveld + chips + live aantallen + URL-sync) voor tools, organisaties en de taalgids |
 | 9 | Praktijk | Tabbladen, casuïstiek, taalgids met oefenmodus, Vlaggensysteem, team-zelfscan, test jezelf |
 | 10 | Wegwijzer | Vragenflow, scoring per item, resultaat met uitleg, toestand in de URL |
-| 11 | Over | Het merkteken dat meekantelt met de cursor |
-| 12 | Acties & start | De `ACT`-map, de gedelegeerde klik-handler en `start()` |
+| 11 | Acties & start | De `ACT`-map, de gedelegeerde klik-handler en `start()` |
 
 `tijdlijn.js` staat apart en wordt enkel geladen op pagina's met `tijdlijn: true` in de front matter (vandaag alleen `/beleid/`).
 
@@ -134,8 +130,6 @@ flowchart LR
 ├── _config.yml              # titel, url, 'laatst_bijgewerkt', jekyll-sitemap
 ├── _layouts/
 │   └── default.html         # <head> + SEO/Open Graph/JSON-LD, iconensprite, nav, footer, dialogen, scripts
-├── _includes/
-│   └── embleem-*.html       # decoratieve SVG-emblemen in de paginakoppen
 │
 ├── index.html               # home
 ├── wegwijzer/index.html     # één map per pagina → nette URL's (/wegwijzer/)
@@ -283,26 +277,20 @@ sitemap: false                                      # optioneel: niet in sitemap
 
 ## 🎨 Design system
 
-*Eén boog, zes kleuren.* Alle kleuren, letters en maten zijn **CSS custom properties** in `:root` (`style.css`, sectie 1). De donkere modus (`html.dark`) en de toegankelijke modus (`html.a11y`) herdefiniëren vooral die tokens, zodat componenten zelf geen aparte varianten nodig hebben.
+Eén lettertype (plus Fraunces voor de naam in het logo), één accentkleur, witte achtergrond. Alle kleuren, letters en maten zijn **CSS custom properties** in `:root` (`style.css`, sectie 1). De donkere modus (`html.dark`) en de toegankelijke modus (`html.a11y`) herdefiniëren vooral die tokens, zodat componenten zelf geen aparte varianten nodig hebben.
 
-**Het palet** (de zes banden van de boog, plus de merkkleur):
-
-![#ee6f9c](https://img.shields.io/badge/-%23ee6f9c-ee6f9c?style=for-the-badge)
-![#f4a44a](https://img.shields.io/badge/-%23f4a44a-f4a44a?style=for-the-badge)
-![#f5d23f](https://img.shields.io/badge/-%23f5d23f-f5d23f?style=for-the-badge)
-![#5bbf7a](https://img.shields.io/badge/-%235bbf7a-5bbf7a?style=for-the-badge)
-![#46b3d6](https://img.shields.io/badge/-%2346b3d6-46b3d6?style=for-the-badge)
-![#7b6fd4](https://img.shields.io/badge/-%237b6fd4-7b6fd4?style=for-the-badge)
-&nbsp;
-![merkkleur #0B6B5D](https://img.shields.io/badge/merk-%230B6B5D-0B6B5D?style=for-the-badge)
-
-| Lettertype | Gebruik |
+| Onderdeel | Keuze |
 |---|---|
-| **Fraunces** | Titels, met de cursieve *accenten* |
-| **Figtree** | Lopende tekst en interface |
-| **Atkinson Hyperlegible** | Alles in de toegankelijke modus, en de oproep in eenvoudige taal op `/over/` |
+| **Lettertype** | Atkinson Hyperlegible Next voor alles, ontworpen door het Braille Institute voor leesbaarheid |
+| **Logo** | De naam *De Regenbooggids* staat in Fraunces, en enkel daar |
+| **Groen** `#0B6B5D` | Klikbaar of gekozen |
+| **Rood** `#B4234F` | Hulp of fout |
+| **Amber** `#8F4708` | Let op |
+| **Regenboog** | Enkel in het logo en één keer bovenaan op de startpagina |
+| **Lettergroottes** | Zeven stappen (`--t-sm` tot `--t-3xl`), nooit kleiner dan 15 px |
+| **Hoeken** | 6 px voor knoppen en velden, 12 px voor vlakken |
 
-- **Tonen:** componenten krijgen een kleur via `tone-teal` · `tone-violet` · `tone-amber` · `tone-rose` · `tone-blue` · `tone-slate`.
+- **Niet doen:** kleur als versiering, kleine labels boven titels, hoofdletterlabels, kleurverlopen, kaarten in kaarten, en animaties die vanzelf starten. Gebruik een lijst met lijntjes waar een kaart niets toevoegt.
 - **Iconen:** één SVG-sprite bovenaan `default.html`. In HTML: `<svg class="i"><use href="#i-search"/></svg>`, in JavaScript: `ico('search')`.
 - **`style.css` in 15 secties:** tokens · basis · bouwstenen · navigatie · footer · hulp & dialogen · home · subpagina's · praktijk · wegwijzer · over · donker · toegankelijk · beweging · print.
 

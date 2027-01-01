@@ -92,9 +92,9 @@ const BELEID = [
 // Waar meld je discriminatie? Getoond als blok onder 'Rechten & wetgeving' op /beleid/#melden.
 // Welk meldpunt bevoegd is, hangt af van wie bevoegd is voor de situatie (Vlaanderen of federaal).
 const MELDPUNTEN = [
-  { kort:"VMRI", naam:"Vlaams Mensenrechteninstituut", wanneer:"Situaties waarvoor Vlaanderen bevoegd is: welzijn en zorg (ook een VAPH-voorziening), onderwijs, wonen of een Vlaamse overheidsdienst.", extra:"Sinds 15 maart 2023, in de plaats van het Vlaamse deel van Unia en de Genderkamer. Zoekt eerst een oplossing via bemiddeling.", url:"https://www.vlaamsmensenrechteninstituut.be/doe-een-melding", tel:"0800 6 11 03", tone:"teal", icon:"heart" },
-  { kort:"Unia", naam:"Meldpunt voor federale materies", wanneer:"Situaties waarvoor de federale overheid bevoegd is, bvb. bij een verzekering, de bank of de politie, en bij haatspraak of een haatmisdrijf.", extra:"Behandelt in Vlaanderen geen Vlaamse materies meer en verwijst door voor discriminatie op grond van geslacht.", url:"https://www.signalement.unia.be/nl/meld-het", tel:"0800 12 800", tone:"blue", icon:"scale" },
-  { kort:"IGVM", naam:"Instituut voor de gelijkheid van vrouwen en mannen", wanneer:"Discriminatie op grond van geslacht in federale materies, ook op grond van genderidentiteit, genderexpressie of geslachtskenmerken.", extra:"Gratis en vertrouwelijk advies, en waar nodig bijstand in een procedure. Het gratis nummer deelt het IGVM met Unia: volg het keuzemenu.", url:"https://igvm-iefh.belgium.be/nl/themas/discriminatie/het-instituut-en-discriminatie", tel:"0800 12 800", tone:"violet", icon:"gender" },
+  { kort:"VMRI", naam:"Vlaams Mensenrechteninstituut", wanneer:"Situaties waarvoor Vlaanderen bevoegd is: welzijn en zorg (ook een VAPH-voorziening), onderwijs, wonen of een Vlaamse overheidsdienst.", extra:"Sinds 15 maart 2023, in de plaats van het Vlaamse deel van Unia en de Genderkamer. Zoekt eerst een oplossing via bemiddeling.", url:"https://www.vlaamsmensenrechteninstituut.be/doe-een-melding", tel:"0800 6 11 03", icon:"heart" },
+  { kort:"Unia", naam:"Meldpunt voor federale materies", wanneer:"Situaties waarvoor de federale overheid bevoegd is, bvb. bij een verzekering, de bank of de politie, en bij haatspraak of een haatmisdrijf.", extra:"Behandelt in Vlaanderen geen Vlaamse materies meer en verwijst door voor discriminatie op grond van geslacht.", url:"https://www.signalement.unia.be/nl/meld-het", tel:"0800 12 800", icon:"scale" },
+  { kort:"IGVM", naam:"Instituut voor de gelijkheid van vrouwen en mannen", wanneer:"Discriminatie op grond van geslacht in federale materies, ook op grond van genderidentiteit, genderexpressie of geslachtskenmerken.", extra:"Gratis en vertrouwelijk advies, en waar nodig bijstand in een procedure. Het gratis nummer deelt het IGVM met Unia: volg het keuzemenu.", url:"https://igvm-iefh.belgium.be/nl/themas/discriminatie/het-instituut-en-discriminatie", tel:"0800 12 800", icon:"gender" },
 ];
 
 const BELEID_GROEPEN = [
@@ -106,11 +106,11 @@ const BELEID_GROEPEN = [
 
 // ── SNELLE HULP: crisis- en hulplijnen (icon: heart · chat · rainbow · shield · star) ──
 const HULPLIJNEN = [
-  { naam: 'Zelfmoordlijn 1813', desc: 'Bij gedachten aan zelfdoding, voor jezelf of voor iemand anders. Telefoon dag en nacht; chat elke dag 17-00u (wo vanaf 12u).', tel: '1813', chat: 'https://www.zelfmoord1813.be/ik-heb-hulp-nodig', kleur: 'rose', icon: 'heart' },
-  { naam: 'Tele-Onthaal', desc: 'Een luisterend oor bij elke zorg of crisis. Telefoon 24 uur op 24; chat elke dag 18-23u (wo en zo vanaf 15u).', tel: '106', chat: 'https://www.tele-onthaal.be', kleur: 'teal', icon: 'chat' },
-  { naam: 'Lumi', desc: 'De LGBTI+ infolijn van çavaria: gender, geaardheid, coming-out. Ook voor begeleiders en naasten. Telefoon ma 18.30-21.30u; chat ma, wo en do 18.30-21.30u; mailen kan altijd.', tel: '0800 99 533', chat: 'https://lumi.be', kleur: 'violet', icon: 'rainbow' },
-  { naam: '1712', desc: 'Bij geweld, misbruik of grensoverschrijdend gedrag. Gratis en discreet. Telefoon op werkdagen 9-18u; chat ma-do 13-17u en 18-22u, vr 13-17u.', tel: '1712', chat: 'https://www.1712.be', kleur: 'amber', icon: 'shield' },
-  { naam: 'Awel', desc: 'Voor kinderen en jongeren met een vraag, verhaal of probleem. Telefoon ma-za 16-22u (wo vanaf 14u); chat ma-za 18-22u; niet op zon- en feestdagen.', tel: '102', chat: 'https://www.awel.be', kleur: 'teal', icon: 'star' },
+  { naam: 'Zelfmoordlijn 1813', desc: 'Bij gedachten aan zelfdoding, voor jezelf of voor iemand anders. Telefoon dag en nacht; chat elke dag 17-00u (wo vanaf 12u).', tel: '1813', chat: 'https://www.zelfmoord1813.be/ik-heb-hulp-nodig', icon: 'heart' },
+  { naam: 'Tele-Onthaal', desc: 'Een luisterend oor bij elke zorg of crisis. Telefoon 24 uur op 24; chat elke dag 18-23u (wo en zo vanaf 15u).', tel: '106', chat: 'https://www.tele-onthaal.be', icon: 'chat' },
+  { naam: 'Lumi', desc: 'De LGBTI+ infolijn van çavaria: gender, geaardheid, coming-out. Ook voor begeleiders en naasten. Telefoon ma 18.30-21.30u; chat ma, wo en do 18.30-21.30u; mailen kan altijd.', tel: '0800 99 533', chat: 'https://lumi.be', icon: 'rainbow' },
+  { naam: '1712', desc: 'Bij geweld, misbruik of grensoverschrijdend gedrag. Gratis en discreet. Telefoon op werkdagen 9-18u; chat ma-do 13-17u en 18-22u, vr 13-17u.', tel: '1712', chat: 'https://www.1712.be', icon: 'shield' },
+  { naam: 'Awel', desc: 'Voor kinderen en jongeren met een vraag, verhaal of probleem. Telefoon ma-za 16-22u (wo vanaf 14u); chat ma-za 18-22u; niet op zon- en feestdagen.', tel: '102', chat: 'https://www.awel.be', icon: 'star' },
 ];
 
 // ── WEGWIJZER ────────────────────────────────────────────────────────────────────
@@ -119,29 +119,29 @@ const HULPLIJNEN = [
 // niet bij. Welke thema's een item raakt, staat in zijn veld 'ww' (het eerste is het
 // hoofdthema): relaties · grenzen · gender · comingout · taal · werking · doorverwijzen.
 //
-// Per keuze: val (komt in de link), t (titel), d (uitleg), icon, tone (kleur),
+// Per keuze: val (komt in de link), t (titel), d (uitleg), icon,
 // zin (zo staat de keuze in de samenvatting) en waarom (label bij een passend resultaat).
 // Welke vragen er komen, beslist main.js: 'casus' enkel bij een concrete situatie,
 // 'regio' enkel als er regionale organisaties zijn die bij de keuzes passen.
 const WW_STAPPEN = [
   {
     key: 'wie', vraag: 'Voor wie zoek je iets?', kort: 'Voor wie?', opties: [
-      { val: 'client', t: 'Een cliënt', d: 'Iets toegankelijks om samen te bekijken of door te geven.', icon: 'user', tone: 'teal', zin: 'een cliënt', waarom: 'Voor cliënten' },
-      { val: 'begeleider', t: 'Mezelf als begeleider', d: 'Handvatten en achtergrond om sterker in mijn schoenen te staan.', icon: 'badge', tone: 'violet', zin: 'jezelf als begeleider', waarom: 'Voor begeleiders' },
-      { val: 'team', t: 'Mijn team of organisatie', d: 'Een gedeelde visie, vorming en afspraken.', icon: 'users', tone: 'amber', zin: 'je team of organisatie', waarom: 'Voor teams' },
+      { val: 'client', t: 'Een cliënt', d: 'Iets toegankelijks om samen te bekijken of door te geven.', icon: 'user', zin: 'een cliënt', waarom: 'Voor cliënten' },
+      { val: 'begeleider', t: 'Mezelf als begeleider', d: 'Handvatten en achtergrond om sterker in mijn schoenen te staan.', icon: 'badge', zin: 'jezelf als begeleider', waarom: 'Voor begeleiders' },
+      { val: 'team', t: 'Mijn team of organisatie', d: 'Een gedeelde visie, vorming en afspraken.', icon: 'users', zin: 'je team of organisatie', waarom: 'Voor teams' },
     ]
   },
   {
     key: 'wat', vraag: 'Waar gaat het vooral over?', kort: 'Welk thema?', opties: [
-      { val: 'relaties', t: 'Relaties & verliefdheid', d: 'Verliefd zijn, een lief, intimiteit en seksualiteit.', icon: 'heart', tone: 'rose', zin: 'relaties en verliefdheid', waarom: 'Relaties' },
-      { val: 'grenzen', t: 'Grenzen & seksueel gedrag', d: 'Inschatten wat oké is, consent en gepast reageren.', icon: 'shield', tone: 'amber', zin: 'grenzen en seksueel gedrag', waarom: 'Grenzen' },
-      { val: 'gender', t: 'Gender & transgender', d: 'Genderidentiteit, transitie, intersekse, de juiste naam.', icon: 'gender', tone: 'violet', zin: 'gender en transgender', waarom: 'Gender' },
-      { val: 'comingout', t: 'Coming-out & zelfbeeld', d: 'Uit de kast komen, zichzelf aanvaarden, geloof en familie.', icon: 'rainbow', tone: 'blue', zin: 'coming-out en zelfbeeld', waarom: 'Coming-out' },
-      { val: 'taal', t: 'Taal & begrippen', d: 'De juiste woorden vinden om erover te praten.', icon: 'book', tone: 'teal', zin: 'taal en begrippen', waarom: 'Taal' },
-      { val: 'werking', t: 'Inclusief werken', d: 'Visie, afspraken en een veilig klimaat in het team.', icon: 'layers', tone: 'slate', zin: 'inclusief werken', waarom: 'Inclusief werken' },
+      { val: 'relaties', t: 'Relaties & verliefdheid', d: 'Verliefd zijn, een lief, intimiteit en seksualiteit.', icon: 'heart', zin: 'relaties en verliefdheid', waarom: 'Relaties' },
+      { val: 'grenzen', t: 'Grenzen & seksueel gedrag', d: 'Inschatten wat oké is, consent en gepast reageren.', icon: 'shield', zin: 'grenzen en seksueel gedrag', waarom: 'Grenzen' },
+      { val: 'gender', t: 'Gender & transgender', d: 'Genderidentiteit, transitie, intersekse, de juiste naam.', icon: 'gender', zin: 'gender en transgender', waarom: 'Gender' },
+      { val: 'comingout', t: 'Coming-out & zelfbeeld', d: 'Uit de kast komen, zichzelf aanvaarden, geloof en familie.', icon: 'rainbow', zin: 'coming-out en zelfbeeld', waarom: 'Coming-out' },
+      { val: 'taal', t: 'Taal & begrippen', d: 'De juiste woorden vinden om erover te praten.', icon: 'book', zin: 'taal en begrippen', waarom: 'Taal' },
+      { val: 'werking', t: 'Inclusief werken', d: 'Visie, afspraken en een veilig klimaat in het team.', icon: 'layers', zin: 'inclusief werken', waarom: 'Inclusief werken' },
       // doel: geen thema maar een vraag; deze twee staan apart onder de thema's
-      { val: 'situatie', doel: true, t: 'Een concrete situatie', d: 'Ik zit met een specifiek moment uit de leefgroep.', icon: 'bubble', tone: 'violet', zin: 'een concrete situatie', waarom: 'Situatie' },
-      { val: 'doorverwijzen', doel: true, t: 'Iemand doorverwijzen', d: 'Een organisatie of aanspreekpunt vinden.', icon: 'compass', tone: 'blue', zin: 'doorverwijzen', waarom: 'Doorverwijzen' },
+      { val: 'situatie', doel: true, t: 'Een concrete situatie', d: 'Ik zit met een specifiek moment uit de leefgroep.', icon: 'bubble', zin: 'een concrete situatie', waarom: 'Situatie' },
+      { val: 'doorverwijzen', doel: true, t: 'Iemand doorverwijzen', d: 'Een organisatie of aanspreekpunt vinden.', icon: 'compass', zin: 'doorverwijzen', waarom: 'Doorverwijzen' },
     ]
   },
   // De keuzes bij deze vraag zijn de casussen hieronder (CASUS)
@@ -162,11 +162,11 @@ const WW_STAPPEN = [
 // De vijf instrumenten van de Praktijk-pagina, zoals de Wegwijzer ze weegt.
 // voor: hoe goed het past per doelgroep (0 = niet, 4 = uitstekend)
 const WW_PRAKTIJK = [
-  { tab: 'taal', t: 'Taalgids', d: 'Begrippen rond seksuele en genderdiversiteit, in toegankelijke taal. Naslaan of inoefenen met leerkaarten.', icon: 'book', tone: 'teal', ww: ['taal', 'gender', 'comingout', 'relaties'], voor: { client: 3, begeleider: 3, team: 2 } },
-  { tab: 'vlag', t: 'Vlaggensysteem in het kort', d: 'Seksueel gedrag inschatten met zes criteria en vier vlaggen, en weten hoe je gepast reageert.', icon: 'flag', tone: 'rose', ww: ['grenzen', 'relaties', 'werking'], voor: { client: 1, begeleider: 3, team: 3 } },
-  { tab: 'scan', t: 'Team-zelfscan', d: 'Veertien stellingen over acht domeinen: waar staat je team, en waar liggen de kansen?', icon: 'clipboard', tone: 'amber', ww: ['werking'], voor: { client: 0, begeleider: 1, team: 4 } },
-  { tab: 'quiz', t: 'Test jezelf', d: 'Tien korte vragen over je eigen reflexen, met telkens uitleg bij het juiste antwoord.', icon: 'help', tone: 'blue', ww: ['taal', 'werking', 'gender'], voor: { client: 0, begeleider: 3, team: 2 } },
-  { tab: 'casus', t: 'Casuïstiek', d: 'Herkenbare situaties uit de leefgroep, telkens met een korte duiding en concrete handvatten.', icon: 'bubble', tone: 'violet', ww: ['situatie'], voor: { client: 1, begeleider: 3, team: 3 } },
+  { tab: 'taal', t: 'Taalgids', d: 'Begrippen rond seksuele en genderdiversiteit, in toegankelijke taal. Naslaan of inoefenen met leerkaarten.', icon: 'book', ww: ['taal', 'gender', 'comingout', 'relaties'], voor: { client: 3, begeleider: 3, team: 2 } },
+  { tab: 'vlag', t: 'Vlaggensysteem in het kort', d: 'Seksueel gedrag inschatten met zes criteria en vier vlaggen, en weten hoe je gepast reageert.', icon: 'flag', ww: ['grenzen', 'relaties', 'werking'], voor: { client: 1, begeleider: 3, team: 3 } },
+  { tab: 'scan', t: 'Team-zelfscan', d: 'Veertien stellingen over acht domeinen: waar staat je team, en waar liggen de kansen?', icon: 'clipboard', ww: ['werking'], voor: { client: 0, begeleider: 1, team: 4 } },
+  { tab: 'quiz', t: 'Test jezelf', d: 'Tien korte vragen over je eigen reflexen, met telkens uitleg bij het juiste antwoord.', icon: 'help', ww: ['taal', 'werking', 'gender'], voor: { client: 0, begeleider: 3, team: 2 } },
+  { tab: 'casus', t: 'Casuïstiek', d: 'Herkenbare situaties uit de leefgroep, telkens met een korte duiding en concrete handvatten.', icon: 'bubble', ww: ['situatie'], voor: { client: 1, begeleider: 3, team: 3 } },
 ];
 // Voorproefje uit de taalgids per thema: de soort waarop de taalgids opent, en vier begrippen (exact zoals in TERMEN)
 const WW_TERMEN = {
@@ -275,7 +275,6 @@ const CASUS = [
 ];
 
 // ── PRAKTIJK: taalgids ───────────────────────────────────────────────────────────
-const TERM_CAT_COLOR = { 'Algemeen': 'teal', 'Oriëntatie': 'violet', 'Gender': 'amber', 'Liever vermijden': 'rose' };
 const TERM_CATS = ['Alle', 'Algemeen', 'Oriëntatie', 'Gender', 'Liever vermijden'];
 // Korte uitleg per categorie (getoond als tussenkop in de taalgids)
 const TERM_CAT_UITLEG = {
