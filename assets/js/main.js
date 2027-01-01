@@ -466,6 +466,7 @@ function toolKaart(t) {
     <div class="item-meta"><span class="item-soort">${ico(TOOL_ICO[t.soort] || 'tool')}${t.soort}</span>${t.land === 'NL' ? LAND_NL : ''}</div>
     <h3 class="item-title">${t.title}</h3>
     <p class="item-sub">${t.org}</p>
+    <p class="item-kern">${t.kern}</p>
     ${puntenLijst(t.punten)}
     <div class="item-foot">
       <span class="item-aud">${ico(DOELGROEP_ICO[t.doelgroep] || 'users')}${t.doelgroep}</span>
@@ -478,6 +479,7 @@ function orgKaart(o) {
     <div class="item-meta"><span class="item-soort">${ico(ORG_ICO[o.type] || 'info')}${o.type}</span></div>
     <h3 class="item-title">${o.naam}</h3>
     <p class="item-sub">${ico('pin')}${REGIO_KORT(o.regio)}</p>
+    <p class="item-kern">${o.kern}</p>
     ${puntenLijst(o.punten)}
     <div class="item-foot">
       ${o.telefoon ? `<a class="phone-btn" href="tel:${o.telefoon.replace(/\s/g, '')}" aria-label="Bel ${o.naam} op ${o.telefoon}">${ico('phone')}${o.telefoon}</a>` : '<span></span>'}
@@ -620,7 +622,7 @@ function initLijsten() {
     const uniek = (k, volgorde) => volgorde.filter(v => TOOLS.some(t => t[k] === v)).concat([...new Set(TOOLS.map(t => t[k]))].filter(v => !volgorde.includes(v)));
     Filters.tools = maakFilter({
       naam: 'tool', items: TOOLS, lijst: tl, teller: $('#tool-count'), input: $('#tool-q'), reset: $('#tool-reset'),
-      woord: ['tool', 'tools'], kaart: toolKaart, tekst: t => `${t.title} ${t.org} ${t.soort} ${t.beschrijving} ${zonderIco(t.punten)}${t.land === 'NL' ? ' Nederland' : ''}`,
+      woord: ['tool', 'tools'], kaart: toolKaart, tekst: t => `${t.title} ${t.org} ${t.soort} ${t.beschrijving} ${t.kern} ${zonderIco(t.punten)}${t.land === 'NL' ? ' Nederland' : ''}`,
       groepen: [
         { key: 'thema', label: 'Thema', el: $('#tool-thema'), alle: 'Alle', waarden: uniek('thema', Object.values(TH)), test: (t, v) => t.thema === v, vanParam: p => TH[p] || p, naarParam: v => omgekeerd(TH)[v] || v },
         { key: 'doelgroep', label: 'Doelgroep', el: $('#tool-dg'), alle: 'Alle', waarden: uniek('doelgroep', ['Begeleiders', 'Cliënten', 'Cliënten & Begeleiders', 'Organisaties']), test: (t, v) => t.doelgroep === v, vanParam: p => DG[p] || p, naarParam: v => omgekeerd(DG)[v] || v },
@@ -632,7 +634,7 @@ function initLijsten() {
     const types = ['Begeleiding & Advies', 'Ontmoeting & Activiteiten', 'Info & Ondersteuning', 'Anonieme steun'].filter(v => ORGS.some(o => o.type === v));
     Filters.orgs = maakFilter({
       naam: 'org', items: ORGS, lijst: ol, teller: $('#org-count'), input: $('#org-q'), reset: $('#org-reset'),
-      woord: ['organisatie', 'organisaties'], kaart: o => orgKaart(o), tekst: o => `${o.naam} ${o.beschrijving} ${zonderIco(o.punten)} ${o.regio}`,
+      woord: ['organisatie', 'organisaties'], kaart: o => orgKaart(o), tekst: o => `${o.naam} ${o.beschrijving} ${o.kern} ${zonderIco(o.punten)} ${o.regio}`,
       groepen: [
         { key: 'regio', label: 'Regio', el: $('#org-regio'), alle: "Alle regio's", waarden: REGIO_VOLGORDE.filter(r => ORGS.some(o => o.regio === r)), test: (o, v) => o.regio === v, kort: v => REGIO_KORT(v) },
         { key: 'type', label: 'Type', el: $('#org-type'), alle: 'Alle types', waarden: types, test: (o, v) => o.type === v },
@@ -1810,7 +1812,8 @@ function wwToolKaart(it, a, i, extra) {
     <div class="ww-row-body">
       <h4 class="ww-row-t"><a href="${t.url}" target="_blank" rel="noopener noreferrer">${t.title}${ext}</a></h4>
       <p class="ww-row-sub">${t.org} <span aria-hidden="true">·</span> ${ico(DOELGROEP_ICO[t.doelgroep] || 'users')}${t.doelgroep}${t.land === 'NL' ? ' <span aria-hidden="true">·</span> uit Nederland' : ''}</p>
-      ${puntenLijst(t.punten, 3)}
+      <p class="item-kern">${t.kern}</p>
+      ${puntenLijst(t.punten, 2)}
       ${wwWaarom(it.waarom)}
     </div>
     <span class="ww-row-go" aria-hidden="true">${ico('arrow-up-right')}</span>
@@ -1822,7 +1825,8 @@ function wwOrgKaart(it, a, i, extra) {
     <div class="ww-row-body">
       <h4 class="ww-row-t"><a href="${o.url}" target="_blank" rel="noopener noreferrer">${o.naam}${ext}</a></h4>
       <p class="ww-row-sub">${ico('pin')}${REGIO_KORT(o.regio)} <span aria-hidden="true">·</span> ${o.type}</p>
-      ${puntenLijst(o.punten, 3)}
+      <p class="item-kern">${o.kern}</p>
+      ${puntenLijst(o.punten, 2)}
       ${wwWaarom(it.waarom)}
       ${it.letop ? `<p class="ww-row-note">${ico('alert')}Mogelijk niet meer actief: check eerst de status</p>` : ''}
       ${o.telefoon ? `<a class="phone-btn" href="tel:${o.telefoon.replace(/\s/g, '')}" aria-label="Bel ${o.naam} op ${o.telefoon}">${ico('phone')}${o.telefoon}</a>` : ''}

@@ -200,7 +200,8 @@ sitemap: false                                      # optioneel: niet in sitemap
 
 ```js
 { title:"Naam van de tool", org:"Organisatie", thema:"Gender & Trans", doelgroep:"Begeleiders",
-  soort:"Website", punten:["bubble:Eenvoudige taal", "gender:Over genderidentiteit", "users:Om samen te bekijken"],
+  soort:"Website", kern:"Legt cliënten uit wat genderidentiteit is",
+  punten:["bubble:Eenvoudige taal", "users:Om samen te bekijken"],
   beschrijving:"Eén of twee zinnen over wat het is en voor wie.",
   url:"https://…", ww:["gender","taal"] },
 ```
@@ -209,7 +210,8 @@ sitemap: false                                      # optioneel: niet in sitemap
 - **`doelgroep`**: `Cliënten` · `Begeleiders` · `Cliënten & Begeleiders` · `Organisaties`
 - **`ww`**: de thema's voor de Wegwijzer; het eerste is het hoofdthema. Mogelijke waarden: `relaties` · `grenzen` · `gender` · `comingout` · `taal` · `werking` · `doorverwijzen`
 - **`soort`**: `Website` · `Gids` · `Boek` · `Methodiek` · `Spelmateriaal` · `Toolkit` · `Scan en toolkit` · `Handreiking`
-- **`punten`**: drie of vier korte puntjes voor de kaart, telkens `icoon:tekst` (onder 40 tekens). Met `alert` als icoon wordt het een waarschuwing
+- **`kern`**: één concrete zin die zegt wat het is of doet. Wie enkel dit leest, moet het snappen
+- **`punten`**: een tot vier korte extra's onder de kern, telkens `icoon:tekst` (onder 40 tekens). Met `alert` als icoon wordt het een waarschuwing
 - **`beschrijving`**: staat niet op de kaart, maar de zoekfunctie leest ze wel
 - **`land:"NL"`** (optioneel): toont het label *Uit Nederland*
 
@@ -222,14 +224,14 @@ sitemap: false                                      # optioneel: niet in sitemap
 
 ```js
 { naam:"Naam vzw", regio:"Heel Vlaanderen", type:"Info & Ondersteuning",
-  punten:["lock:Gratis en anoniem", "chat:Bellen of chatten"],
+  kern:"Infolijn voor vragen over gender", punten:["lock:Gratis en anoniem", "chat:Bellen of chatten"],
   beschrijving:"Wat doet de organisatie, en voor wie?",
   url:"https://…", telefoon:"0800 00 000", ww:["comingout","doorverwijzen"] },
 ```
 
 - **`regio`**: `Heel Vlaanderen` · `Antwerpen` · `Gent (Oost-Vlaanderen)` · `Leuven (Vlaams-Brabant)` · `West-Vlaanderen` · `Limburg` · `Brussel` (de lijst komt uit de regio-vraag in `WW_STAPPEN`)
 - **`type`**: `Begeleiding & Advies` · `Info & Ondersteuning` · `Ontmoeting & Activiteiten` · `Anonieme steun`
-- **`punten`** en **`beschrijving`**: zoals bij een tool
+- **`kern`**, **`punten`** en **`beschrijving`**: zoals bij een tool
 - **`telefoon`**: `null` als er geen infolijn is
 
 </details>
