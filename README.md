@@ -277,11 +277,12 @@ sitemap: false                                      # optioneel: niet in sitemap
 
 ## 🎨 Design system
 
-Eén lettertype, één accentkleur, witte achtergrond. Alle kleuren, letters en maten zijn **CSS custom properties** in `:root` (`style.css`, sectie 1). De donkere modus (`html.dark`) en de toegankelijke modus (`html.a11y`) herdefiniëren vooral die tokens, zodat componenten zelf geen aparte varianten nodig hebben.
+Eén lettertype (plus Fraunces voor de naam in het logo), één accentkleur, witte achtergrond. Alle kleuren, letters en maten zijn **CSS custom properties** in `:root` (`style.css`, sectie 1). De donkere modus (`html.dark`) en de toegankelijke modus (`html.a11y`) herdefiniëren vooral die tokens, zodat componenten zelf geen aparte varianten nodig hebben.
 
 | Onderdeel | Keuze |
 |---|---|
 | **Lettertype** | Atkinson Hyperlegible Next voor alles, ontworpen door het Braille Institute voor leesbaarheid |
+| **Logo** | De naam *De Regenbooggids* staat in Fraunces, en enkel daar |
 | **Groen** `#0B6B5D` | Klikbaar of gekozen |
 | **Rood** `#B4234F` | Hulp of fout |
 | **Amber** `#8F4708` | Let op |
