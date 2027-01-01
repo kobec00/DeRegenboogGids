@@ -453,27 +453,32 @@ function strookSchuif(dir) {
 
 // ── 8. KAARTEN & FILTERS (tools · organisaties · beleid · taalgids) ───────────
 const LAND_NL = `<span class="tag tag-plain tag-land" title="Nederlands materiaal: soms andere termen, een ander zorgstelsel en andere wetgeving">${ico('globe')}Uit Nederland</span>`;
+const TOOL_ICO = { Website: 'monitor', Gids: 'book', Boek: 'book', Methodiek: 'compass', Spelmateriaal: 'cards', Toolkit: 'tool', 'Scan en toolkit': 'clipboard', Handreiking: 'doc' };
+const ORG_ICO = { 'Begeleiding & Advies': 'hand', 'Ontmoeting & Activiteiten': 'users', 'Info & Ondersteuning': 'info', 'Anonieme steun': 'phone' };
+// De korte puntjes van een tool of organisatie ("icoon:tekst" in data.js)
+const puntenLijst = (punten, n = 9) => `<ul class="punten" role="list">${(punten || []).slice(0, n).map(p => {
+  const k = p.indexOf(':'), ic = p.slice(0, k);
+  return `<li${ic === 'alert' ? ' class="warn"' : ''}>${ico(ic)}<span>${p.slice(k + 1)}</span></li>`;
+}).join('')}</ul>`;
+const zonderIco = punten => (punten || []).map(p => p.slice(p.indexOf(':') + 1)).join(' ');
 function toolKaart(t) {
   return `<article class="item" id="t-${slug(t.title)}">
-    <div class="item-meta"><span class="tag">${t.thema}</span>${t.land === 'NL' ? LAND_NL : ''}</div>
+    <div class="item-meta"><span class="item-soort">${ico(TOOL_ICO[t.soort] || 'tool')}${t.soort}</span>${t.land === 'NL' ? LAND_NL : ''}</div>
     <h3 class="item-title">${t.title}</h3>
     <p class="item-sub">${t.org}</p>
-    <p class="item-desc">${t.beschrijving}</p>
+    ${puntenLijst(t.punten)}
     <div class="item-foot">
       <span class="item-aud">${ico(DOELGROEP_ICO[t.doelgroep] || 'users')}${t.doelgroep}</span>
       <a class="item-link" href="${t.url}" target="_blank" rel="noopener noreferrer">Bekijk tool${ico('arrow-up-right')}${ext}</a>
     </div>
   </article>`;
 }
-function orgKaart(o, compact) {
-  // "Let op: …" in de beschrijving tonen we als aparte waarschuwing
-  const [tekst, letop] = o.beschrijving.split(/\s*Let op:\s*/);
+function orgKaart(o) {
   return `<article class="item" id="o-${slug(o.naam)}">
-    <div class="item-meta"><span class="tag">${o.type}</span></div>
+    <div class="item-meta"><span class="item-soort">${ico(ORG_ICO[o.type] || 'info')}${o.type}</span></div>
     <h3 class="item-title">${o.naam}</h3>
     <p class="item-sub">${ico('pin')}${REGIO_KORT(o.regio)}</p>
-    <p class="item-desc">${compact ? kort(tekst, 140) : tekst}</p>
-    ${letop && !compact ? `<p class="item-note">${ico('alert')}<span><strong>Let op:</strong> ${letop}</span></p>` : ''}
+    ${puntenLijst(o.punten)}
     <div class="item-foot">
       ${o.telefoon ? `<a class="phone-btn" href="tel:${o.telefoon.replace(/\s/g, '')}" aria-label="Bel ${o.naam} op ${o.telefoon}">${ico('phone')}${o.telefoon}</a>` : '<span></span>'}
       <a class="item-link" href="${o.url}" target="_blank" rel="noopener noreferrer">Bezoek website${ico('arrow-up-right')}${ext}</a>
@@ -615,7 +620,7 @@ function initLijsten() {
     const uniek = (k, volgorde) => volgorde.filter(v => TOOLS.some(t => t[k] === v)).concat([...new Set(TOOLS.map(t => t[k]))].filter(v => !volgorde.includes(v)));
     Filters.tools = maakFilter({
       naam: 'tool', items: TOOLS, lijst: tl, teller: $('#tool-count'), input: $('#tool-q'), reset: $('#tool-reset'),
-      woord: ['tool', 'tools'], kaart: toolKaart, tekst: t => `${t.title} ${t.org} ${t.beschrijving}${t.land === 'NL' ? ' Nederland' : ''}`,
+      woord: ['tool', 'tools'], kaart: toolKaart, tekst: t => `${t.title} ${t.org} ${t.soort} ${t.beschrijving} ${zonderIco(t.punten)}${t.land === 'NL' ? ' Nederland' : ''}`,
       groepen: [
         { key: 'thema', label: 'Thema', el: $('#tool-thema'), alle: 'Alle', waarden: uniek('thema', Object.values(TH)), test: (t, v) => t.thema === v, vanParam: p => TH[p] || p, naarParam: v => omgekeerd(TH)[v] || v },
         { key: 'doelgroep', label: 'Doelgroep', el: $('#tool-dg'), alle: 'Alle', waarden: uniek('doelgroep', ['Begeleiders', 'Cliënten', 'Cliënten & Begeleiders', 'Organisaties']), test: (t, v) => t.doelgroep === v, vanParam: p => DG[p] || p, naarParam: v => omgekeerd(DG)[v] || v },
@@ -627,7 +632,7 @@ function initLijsten() {
     const types = ['Begeleiding & Advies', 'Ontmoeting & Activiteiten', 'Info & Ondersteuning', 'Anonieme steun'].filter(v => ORGS.some(o => o.type === v));
     Filters.orgs = maakFilter({
       naam: 'org', items: ORGS, lijst: ol, teller: $('#org-count'), input: $('#org-q'), reset: $('#org-reset'),
-      woord: ['organisatie', 'organisaties'], kaart: o => orgKaart(o), tekst: o => `${o.naam} ${o.beschrijving} ${o.regio}`,
+      woord: ['organisatie', 'organisaties'], kaart: o => orgKaart(o), tekst: o => `${o.naam} ${o.beschrijving} ${zonderIco(o.punten)} ${o.regio}`,
       groepen: [
         { key: 'regio', label: 'Regio', el: $('#org-regio'), alle: "Alle regio's", waarden: REGIO_VOLGORDE.filter(r => ORGS.some(o => o.regio === r)), test: (o, v) => o.regio === v, kort: v => REGIO_KORT(v) },
         { key: 'type', label: 'Type', el: $('#org-type'), alle: 'Alle types', waarden: types, test: (o, v) => o.type === v },
@@ -1805,19 +1810,19 @@ function wwToolKaart(it, a, i, extra) {
     <div class="ww-row-body">
       <h4 class="ww-row-t"><a href="${t.url}" target="_blank" rel="noopener noreferrer">${t.title}${ext}</a></h4>
       <p class="ww-row-sub">${t.org} <span aria-hidden="true">·</span> ${ico(DOELGROEP_ICO[t.doelgroep] || 'users')}${t.doelgroep}${t.land === 'NL' ? ' <span aria-hidden="true">·</span> uit Nederland' : ''}</p>
-      <p class="ww-row-d">${kort(t.beschrijving, 125)}</p>
+      ${puntenLijst(t.punten, 3)}
       ${wwWaarom(it.waarom)}
     </div>
     <span class="ww-row-go" aria-hidden="true">${ico('arrow-up-right')}</span>
   </article>`;
 }
 function wwOrgKaart(it, a, i, extra) {
-  const o = it.o, tekst = o.beschrijving.split(/\s*Let op:\s*/)[0];
+  const o = it.o;
   return `<article class="ww-row${extra ? ' ww-extra' : ''}" style="--ad:${Math.min(i, 6) * 50}ms"${extra ? ' hidden' : ''}>
     <div class="ww-row-body">
       <h4 class="ww-row-t"><a href="${o.url}" target="_blank" rel="noopener noreferrer">${o.naam}${ext}</a></h4>
       <p class="ww-row-sub">${ico('pin')}${REGIO_KORT(o.regio)} <span aria-hidden="true">·</span> ${o.type}</p>
-      <p class="ww-row-d">${kort(tekst, 125)}</p>
+      ${puntenLijst(o.punten, 3)}
       ${wwWaarom(it.waarom)}
       ${it.letop ? `<p class="ww-row-note">${ico('alert')}Mogelijk niet meer actief: check eerst de status</p>` : ''}
       ${o.telefoon ? `<a class="phone-btn" href="tel:${o.telefoon.replace(/\s/g, '')}" aria-label="Bel ${o.naam} op ${o.telefoon}">${ico('phone')}${o.telefoon}</a>` : ''}
@@ -2134,24 +2139,6 @@ const ACT = {
   'ww-res': () => wwGa(null, 1),
   'ww-link': () => kopieer(location.href, 'Link naar je selectie gekopieerd'),
   'ww-print': () => window.print(),
-  // Snowflake pas laden na een bewuste klik: geen externe verzoeken zonder toestemming
-  snowflake: el => {
-    const slot = el.closest('#snowflake-slot');
-    if (!slot || slot.querySelector('iframe')) return;
-    const f = document.createElement('iframe');
-    f.src = 'https://snowflake.torproject.org/embed.html';
-    f.width = '320'; f.height = '240';
-    f.title = 'Snowflake-widget van het Tor Project';
-    f.referrerPolicy = 'no-referrer';
-    f.setAttribute('scrolling', 'no');
-    f.className = 'snowflake-frame';
-    const uitleg = document.createElement('p');
-    uitleg.className = 'snowflake-note';
-    uitleg.setAttribute('role', 'status');
-    uitleg.textContent = 'Zet de schakelaar in de widget aan om mee te helpen. Laat dit tabblad daarna gewoon open staan.';
-    slot.replaceChildren(f, uitleg);
-    f.focus();
-  },
 };
 
 document.addEventListener('click', e => {
